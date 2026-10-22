@@ -30,9 +30,9 @@
   "en": "Blog"
  },
  "nav_cta": {
-  "it": "Richiedi una consulenza",
-  "es": "Solicita una consultoría",
-  "en": "Book a consultation"
+  "it": "Prenota 15 min",
+  "es": "Reserva 15 min",
+  "en": "Book 15 min"
  },
  "nav_menuLabel": {
   "it": "Apri il menu",
@@ -55,18 +55,18 @@
   "en": " saved in one year. Not with new software, with one system instead of five."
  },
  "hero_sub": {
-  "it": "Consulenza strategica e software su misura per imprese di costruzione da almeno 10 dipendenti, in Spagna e Italia. Documenti, piattaforme CAE, cantieri e personale: un sistema unico, non un altro strumento scollegato da aggiungere agli altri.",
-  "es": "Consultoría estratégica y software a medida para empresas de construcción de al menos 10 empleados, en España e Italia. Documentos, plataformas CAE, obras y personal: un sistema único, no otra herramienta más que añadir a las demás.",
-  "en": "Strategic consulting and custom software for construction companies with 10+ employees, in Spain and Italy. Documents, CAE platforms, job sites and staff: one system, not another disconnected tool added to the pile."
+  "it": "Software su misura e consulenza per imprese edili da 10 dipendenti in su. Documenti, cantieri, subappaltatori e personale in un unico sistema, invece di cinque strumenti scollegati.",
+  "es": "Software a medida y consultoría para constructoras de 10 empleados o más. Documentos, CAE, obras y personal en un único sistema, en lugar de cinco herramientas desconectadas.",
+  "en": "Custom software and consulting for construction companies with 10+ employees. Documents, CAE, job sites and staff in one system, instead of five disconnected tools."
  },
  "hero_cta_primary": {
-  "it": "Richiedi una consulenza",
-  "es": "Solicita una consultoría",
-  "en": "Book a consultation"
+  "it": "Prenota una call di 15 minuti",
+  "es": "Reserva una llamada de 15 minutos",
+  "en": "Book a 15-minute call"
  },
  "hero_cta_ghost": {
-  "it": "Guarda le piattaforme",
-  "es": "Ver las plataformas",
+  "it": "Guarda il video (30 s)",
+  "es": "Ver el vídeo (30 s)",
   "en": "See the platforms"
  },
  "hero_stat1": {
@@ -75,9 +75,9 @@
   "en": "processes merged into one system"
  },
  "hero_stat2": {
-  "it": "persone nel team",
-  "es": "personas en el equipo",
-  "en": "people on the team"
+  "it": "per una diagnosi gratuita",
+  "es": "para un diagnóstico gratuito",
+  "en": "for a free diagnosis"
  },
  "hero_stat3": {
   "it": "del costo di un sistema da zero",
@@ -255,12 +255,12 @@
   "en": "whatsapp: \"who's missing from training?\""
  },
  "cmp_tile3": {
-  "it": "assenze_cantiere_madrid.xlsx",
+  "it": "assenze_cantiere_roma.xlsx",
   "es": "ausencias_obra_madrid.xlsx",
   "en": "absences_madrid_site.xlsx"
  },
  "cmp_tile4": {
-  "it": "promemoria: scade CAE giovedì",
+  "it": "promemoria: scade il DURC giovedì",
   "es": "recordatorio: el CAE caduca el jueves",
   "en": "reminder: CAE expires Thursday"
  },
@@ -355,17 +355,17 @@
   "en": "Onboarding &amp; offboarding"
  },
  "svc02_desc": {
-  "it": "Entrata e uscita dei lavoratori dalle piattaforme dei clienti, gestita senza colli di bottiglia.",
+  "it": "Ingresso e uscita dei lavoratori da cantieri e portali dei committenti, gestiti senza colli di bottiglia.",
   "es": "Alta y baja de trabajadores en las plataformas de los clientes, gestionada sin cuellos de botella.",
   "en": "Workers entering and leaving client platforms, handled with no bottlenecks."
  },
  "svc03_title": {
-  "it": "Piattaforme CAE",
+  "it": "Idoneità imprese e subappaltatori",
   "es": "Plataformas CAE",
   "en": "CAE platforms"
  },
  "svc03_desc": {
-  "it": "Obralia, Nalanda, eCordina, Civit e le altre: regole diverse, un solo flusso di lavoro.",
+  "it": "DURC, DUVRI, POS, patente a crediti, badge di cantiere, Cassa Edile: documenti verificati e scadenze sotto controllo, per ogni impresa e ogni cantiere.",
   "es": "Obralia, Nalanda, eCordina, Civit y las demás: reglas distintas, un solo flujo de trabajo.",
   "en": "Obralia, Nalanda, eCordina, Civit and the rest: different rules, one single workflow."
  },
@@ -375,7 +375,7 @@
   "en": "Site documentation"
  },
  "svc04_desc": {
-  "it": "Dalla apertura del centro di lavoro alla chiusura, tracciata e pronta per un controllo.",
+  "it": "Dall'apertura alla chiusura del cantiere, documenti tracciati e pronti per un controllo.",
   "es": "Desde la apertura del centro de trabajo hasta el cierre, trazada y lista para una inspección.",
   "en": "From opening the work site to closing it, tracked and ready for an inspection."
  },
@@ -435,7 +435,7 @@
   "en": "Scaffolding &middot; measurement &amp; quote"
  },
  "scaf_desc": {
-  "it": "Sistema operativo per aziende di andamios (ponteggi): dalla misurazione della facciata al preventivo, all'ordine di lavoro, fino al dashboard. La misurazione parte da un'analisi geometrica dell'edificio, non da un metro a mano.",
+  "it": "Sistema operativo per aziende di ponteggi: dalla misurazione della facciata al preventivo, all'ordine di lavoro, fino al dashboard. La misurazione parte da un'analisi geometrica dell'edificio, non da un metro a mano.",
   "es": "Sistema operativo para empresas de andamios: desde la medición de la fachada hasta el presupuesto, la orden de trabajo y el panel de control. La medición parte de un análisis geométrico del edificio, no de un metro manual.",
   "en": "Operating system for scaffolding companies: from facade measurement to quote, work order and dashboard. The measurement starts from a geometric analysis of the building, not a tape measure."
  },
@@ -680,27 +680,27 @@
   "en": "Risk criteria and alert thresholds are configured case by case and stay confidential to clients."
  },
  "cae_title": {
-  "it": "Piattaforma CAE",
+  "it": "Idoneità imprese",
   "es": "Plataforma CAE",
   "en": "CAE Platform"
  },
  "cae_kicker": {
-  "it": "Coordinamento CAE",
+  "it": "Documenti di cantiere e subappalto",
   "es": "Coordinación CAE",
   "en": "CAE coordination"
  },
  "cae_desc": {
-  "it": "Obralia, Nalanda, eCordina, Civit: ogni cliente impone la sua, con regole diverse. Questa demo mette lo stato di tutte in un'unica vista, invece di controllarle una per una.",
+  "it": "DURC, DUVRI, POS, patente a crediti, Cassa Edile: ogni committente e ogni cantiere chiede documenti diversi. Questa demo mette lo stato di tutti in un'unica vista, invece di controllarli uno per uno.",
   "es": "Obralia, Nalanda, eCordina, Civit: cada cliente impone la suya, con reglas distintas. Esta demo reúne el estado de todas en una única vista, en lugar de revisarlas una por una.",
   "en": "Obralia, Nalanda, eCordina, Civit: every client mandates its own, with different rules. This demo brings the status of all of them into a single view, instead of checking each one separately."
  },
  "cae_li1": {
-  "it": "Stato documentale aggregato, piattaforma per piattaforma",
+  "it": "Stato documentale aggregato per impresa e per cantiere",
   "es": "Estado documental agregado, plataforma por plataforma",
   "en": "Aggregated document status, platform by platform"
  },
  "cae_li2": {
-  "it": "Avviso quando manca un documento richiesto da un cliente specifico",
+  "it": "Avviso quando manca un documento richiesto da uno specifico committente",
   "es": "Aviso cuando falta un documento exigido por un cliente concreto",
   "en": "Alert when a document required by a specific client is missing"
  },
@@ -710,7 +710,7 @@
   "en": "History of what was uploaded, where and when"
  },
  "cae_mockai": {
-  "it": "Piattaforme collegate",
+  "it": "Documenti monitorati",
   "es": "Plataformas conectadas",
   "en": "Connected platforms"
  },
@@ -730,27 +730,27 @@
   "en": "All ok"
  },
  "cae_dli1": {
-  "it": "Le credenziali di ogni piattaforma CAE restano quelle del cliente: il sistema legge solo lo stato.",
+  "it": "Documenti e accessi restano del cliente: il sistema ne legge solo lo stato.",
   "es": "Las credenciales de cada plataforma CAE siguen siendo las del cliente: el sistema solo lee el estado.",
   "en": "The credentials for each CAE platform stay the client's own: the system only reads the status."
  },
  "cae_dli2": {
-  "it": "Ogni documento mancante o in scadenza viene segnalato con la piattaforma di origine.",
+  "it": "Ogni documento mancante o in scadenza viene segnalato con l'impresa e il cantiere di origine.",
   "es": "Cada documento que falta o está por vencer se señala junto con la plataforma de origen.",
   "en": "Every missing or expiring document is flagged along with its source platform."
  },
  "cae_dli3": {
-  "it": "Chi deve caricare cosa resta tracciato, evitando doppioni tra piattaforme diverse.",
+  "it": "Chi deve caricare cosa resta tracciato, evitando doppioni tra cantieri e committenti diversi.",
   "es": "Quién debe subir qué queda registrado, evitando duplicados entre plataformas distintas.",
   "en": "Who needs to upload what stays tracked, avoiding duplicates across different platforms."
  },
  "cae_note": {
-  "it": "Le modalità tecniche di collegamento a ciascuna piattaforma CAE variano e sono concordate con il cliente.",
+  "it": "Le modalità di collegamento a portali e casse edili variano e sono concordate con il cliente.",
   "es": "Los métodos técnicos de conexión a cada plataforma CAE varían y se acuerdan con el cliente.",
   "en": "The technical connection method for each CAE platform varies and is agreed with the client."
  },
  "integ_note": {
-  "it": "<strong>Non isole a parte.</strong> Le piattaforme che costruiamo si collegano ai sistemi che l'azienda usa già, CRM, ERP e le piattaforme CAE esistenti, invece di aggiungere un altro strumento scollegato dagli altri.",
+  "it": "<strong>Non isole a parte.</strong> Le piattaforme che costruiamo si collegano ai sistemi che l'azienda usa già, CRM, ERP e i portali dei committenti, invece di aggiungere un altro strumento scollegato dagli altri.",
   "es": "<strong>No son islas aparte.</strong> Las plataformas que construimos se conectan a los sistemas que la empresa ya usa, CRM, ERP y las plataformas CAE existentes, en lugar de añadir otra herramienta desconectada del resto.",
   "en": "<strong>Not standalone islands.</strong> The platforms we build connect to the systems the company already uses, CRM, ERP and existing CAE platforms, instead of adding one more tool disconnected from the rest."
  },
@@ -770,7 +770,7 @@
   "en": "The system was built and validated inside a multinational before being offered to others. Here are two examples."
  },
  "client_acro_desc": {
-  "it": "Il cliente su cui il sistema è nato: gestione documentale, CAE e cantieri su scala multinazionale.",
+  "it": "Il cliente su cui il sistema è nato: gestione documentale, sicurezza e cantieri su scala multinazionale.",
   "es": "El cliente en el que nació el sistema: gestión documental, CAE y obras a escala multinacional.",
   "en": "The client the system was born on: document management, CAE and job sites at multinational scale."
  },
@@ -805,9 +805,9 @@
   "en": "With Imprendo S.p.A. we're working on a multi-year AI adoption program, department by department, with staff training included from the first phase. Program details kept confidential at the client's request."
  },
  "training_text": {
-  "it": "<strong>Formazione.</strong> Oltre a Imprendo, abbiamo formato il personale di altre 8 aziende italiane su AI e digitalizzazione. Per le aziende italiane, questi percorsi possono rientrare nei bandi pubblici per la formazione su intelligenza artificiale e trasformazione digitale: verifichiamo insieme l'idoneità caso per caso.",
-  "es": "<strong>Formación.</strong> Además de Imprendo, hemos formado al personal de otras 8 empresas italianas en IA y digitalización. Para las empresas italianas, estos itinerarios pueden encajar en las convocatorias públicas italianas de formación en inteligencia artificial y transformación digital: verificamos juntos la idoneidad caso por caso.",
-  "en": "<strong>Training.</strong> Beyond Imprendo, we've trained staff at 8 other Italian companies on AI and digitalization. For Italian companies, these programs can qualify for Italian public grants for AI and digital transformation training: we check eligibility together, case by case."
+  "it": "<strong>Formazione AI finanziata.</strong> Oltre a Imprendo, abbiamo formato il personale di altre 8 aziende italiane su AI e digitalizzazione. Per le aziende italiane questi percorsi possono essere finanziati tramite fondi interprofessionali o bandi pubblici: verifichiamo insieme l'idoneità, caso per caso.",
+  "es": "<strong>Formación en IA financiada.</strong> Además de Imprendo, hemos formado al personal de otras 8 empresas italianas en IA y digitalización. Para las empresas italianas, estos itinerarios pueden financiarse con fondos interprofesionales o convocatorias públicas: verificamos juntos la idoneidad caso por caso.",
+  "en": "<strong>Funded AI training.</strong> Beyond Imprendo, we have trained staff at 8 other Italian companies on AI and digitalization. For Italian companies these programs can be funded through interprofessional training funds or public grants: we check eligibility together, case by case."
  },
  "training_cta": {
   "it": "Come funziona il percorso",
@@ -855,14 +855,14 @@
   "en": "The team"
  },
  "team_h2": {
-  "it": "Leggero per scelta, non per necessità",
-  "es": "Ligero por elección, no por necesidad",
-  "en": "Lean by choice, not necessity"
+  "it": "Un referente, una rete di specialisti",
+  "es": "Una responsable, una red de especialistas",
+  "en": "One lead, a network of specialists"
  },
  "team_sub": {
-  "it": "Niente organigramma gonfiato. Un nucleo piccolo, più una rete di collaboratori esterni specializzati, coordinati su ogni progetto.",
-  "es": "Nada de organigramas inflados. Un núcleo pequeño, más una red de colaboradores externos especializados, coordinados en cada proyecto.",
-  "en": "No bloated org chart. A small core, plus a network of specialized outside collaborators, coordinated on every project."
+  "it": "Eleonora segue personalmente ogni progetto. Sviluppo, architettura e gestione documentale sono affidati a specialisti e a una software house partner: il lavoro non dipende da una sola persona.",
+  "es": "Eleonora lleva personalmente cada proyecto. Desarrollo, arquitectura y gestión documental están en manos de especialistas y de una software house asociada: el trabajo no depende de una sola persona.",
+  "en": "Eleonora personally leads every project. Development, architecture and document management sit with specialists and a partner software house: the work does not depend on one person."
  },
  "team1_role": {
   "it": "Architettura tecnica",
@@ -885,19 +885,19 @@
   "en": "Partner software house, Milan, for building the custom platforms."
  },
  "team3_role": {
-  "it": "Gestione CAE",
+  "it": "Documenti e sicurezza",
   "es": "Gestión CAE",
   "en": "CAE management"
  },
  "team3_desc": {
-  "it": "Un team dedicato alla gestione delle piattaforme CAE per conto dei clienti.",
+  "it": "Un team dedicato alla gestione dei documenti di sicurezza e dell'idoneità delle imprese per conto dei clienti.",
   "es": "Un equipo dedicado a la gestión de las plataformas CAE por cuenta de los clientes.",
   "en": "A team dedicated to managing CAE platforms on behalf of clients."
  },
  "team_count": {
-  "it": "In totale, <b>4 persone</b> tra collaboratori esterni e assistenti dedicati.",
-  "es": "En total, <b>4 personas</b> entre colaboradores externos y asistentes dedicados.",
-  "en": "In total, <b>4 people</b> between outside collaborators and dedicated assistants."
+  "it": "Per te c’è <b>un solo referente</b>: Eleonora. Dietro, specialisti e una software house partner a Milano.",
+  "es": "Para ti hay <b>una sola interlocutora</b>: Eleonora. Detrás, especialistas y una software house asociada en Milán.",
+  "en": "You deal with <b>one point of contact</b>: Eleonora. Behind her, specialists and a partner software house in Milan."
  },
  "blog_eyebrow": {
   "it": "Aggiornamenti",
@@ -960,7 +960,7 @@
   "en": "We're chasing worker documents, site by site"
  },
  "q1_opt2": {
-  "it": "Ogni piattaforma CAE ha le sue regole, ci perdiamo dietro",
+  "it": "Ogni committente chiede documenti diversi (DURC, DUVRI, POS...) e ci perdiamo dietro",
   "es": "Cada plataforma CAE tiene sus reglas, nos perdemos detrás de ellas",
   "en": "Every CAE platform has its own rules, we get lost keeping up"
  },
@@ -1060,9 +1060,9 @@
   "en": "Retake the quiz"
  },
  "contact_h2": {
-  "it": "Parliamo di come funziona davvero la tua impresa.",
-  "es": "Hablemos de cómo funciona de verdad tu empresa.",
-  "en": "Let's talk about how your company really works."
+  "it": "Prenota 15 minuti. Poi decidi tu.",
+  "es": "Reserva 15 minutos. Después decides tú.",
+  "en": "Book 15 minutes. Then you decide."
  },
  "contact_copy": {
   "it": "copia",
@@ -1080,9 +1080,9 @@
   "en": "Message us on WhatsApp"
  },
  "contact_wa_msg": {
-  "it": "Ciao! Ho visto il sito OMO Agency e vorrei una consulenza per la mia azienda.",
-  "es": "¡Hola! He visto la web de OMO Agency y me gustaría una consultoría para mi empresa.",
-  "en": "Hi! I saw the OMO Agency website and I'd like a consultation for my company."
+  "it": "Ciao! Ho visto il sito OMO Agency e vorrei prenotare una call di 15 minuti.",
+  "es": "¡Hola! He visto la web de OMO Agency y me gustaría reservar una llamada de 15 minutos.",
+  "en": "Hi! I saw the OMO Agency site and would like to book a 15-minute call."
  },
  "contact_mail_subject": {
   "it": "Richiesta consulenza",

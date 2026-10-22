@@ -21,3 +21,8 @@ Solo il proprietario del repository può pubblicare così: gli issue aperti da a
 - `data/linkedin.json` e `assets/li/` – post LinkedIn e foto
 - `src/` – design, testi del sito, pagine legali, generatore
 - `scripts/` – automazioni settimanali
+
+## Prenotazione, cookie, test (ottobre 2026)
+- **Call:** `BOOK_URL` / `BOOK_EMBED` / `BOOK_MIN` in `src/more.py` (evento Cal.com collegato al calendario di Ele). Per passare a 20 minuti si crea l'evento su Cal.com e si cambiano quelle tre righe.
+- **Nessun servizio esterno:** caratteri (`assets/fonts`), libreria 3D (`assets/three.min.js`) e video (`assets/video`) sono ospitati sul sito. Il banner cookie gestisce solo il calendario incorporato (Cal.com); la scelta sta in `localStorage` (`omo_consent`, 12 mesi). Se si aggiunge un servizio esterno, aggiornare banner, `src/legal.py` e `CONSENT_VERSION` in `src/more.py`.
+- **Test:** `python tests/test_sito.py` (richiede `PYTHONUTF8=1` su Windows).

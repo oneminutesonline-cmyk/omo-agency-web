@@ -1,5 +1,5 @@
 E = "info@omosupport.com"
-UPD = {"it": "Ultimo aggiornamento: 28 settembre 2026", "es": "Última actualización: 28 de septiembre de 2026", "en": "Last updated: 28 September 2026"}
+UPD = {"it": "Ultimo aggiornamento: 22 ottobre 2026", "es": "Última actualización: 22 de octubre de 2026", "en": "Last updated: 22 October 2026"}
 
 OWNER = {
  "it": "CM Digital S.R.L.S., con sede legale in Via Campo La Guzza 7/A, 03030 Broccostella (FR), Italia, P. IVA e C.F. 03187650605, in persona della legale rappresentante Maria Grazia Serafini. OMO Agency è il marchio con cui CM Digital S.R.L.S. offre i propri servizi.",
@@ -24,7 +24,8 @@ PAGES = {
    "I dati delle richieste di contatto sono conservati per il tempo necessario a gestirle. Se nasce un rapporto contrattuale, per la sua durata e per i tempi previsti dagli obblighi di legge. I dati di navigazione sono conservati dal fornitore di hosting secondo le sue politiche."]),
   ("Chi può riceverli", [
    "Fornitori tecnici che ci aiutano a far funzionare il sito e a comunicare con te, in qualità di responsabili o titolari autonomi: il servizio di hosting del sito, il fornitore della casella email, WhatsApp (Meta) se scegli quel canale.",
-   "Per mostrare i caratteri tipografici e l'elemento 3D, il sito carica risorse da Google Fonts (Google) e da cdnjs (Cloudflare): il tuo browser comunica a questi servizi il proprio indirizzo IP.",
+   "Il sito è ospitato su GitHub Pages (GitHub, parte del gruppo Microsoft). Caratteri tipografici, elemento 3D e video sono serviti direttamente da questo sito: non contattano altri servizi esterni.",
+   "Se prenoti una call lo fai su Cal.com, un servizio esterno che riceve i dati che inserisci (nome, email, risposte alle domande della prenotazione) e li passa a noi; la videochiamata si svolge su Google Meet e l'appuntamento è nel nostro Google Calendar. Il calendario incorporato in questa pagina si carica solo se lo accetti dal banner o lo apri tu.",
    "Alcuni di questi fornitori possono trattare dati fuori dall'Unione europea. In quel caso il trasferimento avviene con le garanzie previste dagli artt. 45 e 46 GDPR, come le decisioni di adeguatezza o le clausole contrattuali standard.",
    "I dati non vengono venduti né diffusi."]),
   ("I tuoi diritti", [
@@ -47,7 +48,8 @@ PAGES = {
    "Los datos de las solicitudes de contacto se conservan el tiempo necesario para gestionarlas. Si se inicia una relación contractual, mientras dure y durante los plazos que exigen las obligaciones legales. Los datos de navegación los conserva el proveedor de alojamiento según sus políticas."]),
   ("Quién puede recibirlos", [
    "Proveedores técnicos que nos ayudan a mantener la web y a comunicarnos contigo, como encargados o responsables independientes: el servicio de alojamiento de la web, el proveedor del correo electrónico y WhatsApp (Meta) si eliges ese canal.",
-   "Para mostrar las tipografías y el elemento 3D, la web carga recursos de Google Fonts (Google) y de cdnjs (Cloudflare): tu navegador comunica a estos servicios su dirección IP.",
+   "La web está alojada en GitHub Pages (GitHub, del grupo Microsoft). Las tipografías, el elemento 3D y los vídeos se sirven desde esta misma web: no contactan con otros servicios externos.",
+   "Si reservas una llamada, lo haces en Cal.com, un servicio externo que recibe los datos que introduces (nombre, email, respuestas a las preguntas de la reserva) y nos los pasa; la videollamada se hace en Google Meet y la cita queda en nuestro Google Calendar. El calendario incrustado en esta página solo se carga si lo aceptas en el aviso o lo abres tú.",
    "Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea. En ese caso, la transferencia se realiza con las garantías de los artículos 45 y 46 del RGPD, como las decisiones de adecuación o las cláusulas contractuales tipo.",
    "Los datos no se venden ni se ceden a terceros con otros fines."]),
   ("Tus derechos", [
@@ -70,7 +72,8 @@ PAGES = {
    "Contact request data is kept for as long as needed to handle the request. If a contract follows, for its duration and for the periods required by law. Browsing data is kept by the hosting provider under its own policies."]),
   ("Who may receive it", [
    "Technical providers that help us run the site and communicate with you, acting as processors or independent controllers: the site's hosting service, the email provider, and WhatsApp (Meta) if you choose that channel.",
-   "To display the typefaces and the 3D element, the site loads resources from Google Fonts (Google) and cdnjs (Cloudflare): your browser shares its IP address with these services.",
+   "The site is hosted on GitHub Pages (GitHub, part of the Microsoft group). Typefaces, the 3D element and videos are served from this site itself: they contact no other external service.",
+   "If you book a call you do it on Cal.com, an external service that receives the data you enter (name, email, answers to the booking questions) and passes it to us; the video call takes place on Google Meet and the appointment is in our Google Calendar. The calendar embedded in this page loads only if you accept it in the banner or open it yourself.",
    "Some of these providers may process data outside the European Union. In that case the transfer relies on the safeguards in Articles 45 and 46 GDPR, such as adequacy decisions or standard contractual clauses.",
    "Your data is never sold."]),
   ("Your rights", [
@@ -81,31 +84,37 @@ PAGES = {
 },
 "cookie": {
  "it": ("Cookie policy", [
-  ("Cookie usati da questo sito", [
-   "Questo sito non installa cookie propri, né cookie di profilazione o di statistica. Per questo non ti chiediamo il consenso con un banner.",
-   "Il sito non usa strumenti di analisi del traffico. Se in futuro ne aggiungeremo, aggiorneremo questa pagina e ti chiederemo il consenso prima di attivarli."]),
-  ("Servizi esterni", [
-   "Per caratteri tipografici ed elemento 3D, il sito carica file da Google Fonts (Google) e cdnjs (Cloudflare). Questi servizi non installano cookie tramite il sito, ma ricevono l'indirizzo IP del tuo browser. Trovi i dettagli nell'informativa privacy.",
+  ("Cosa usa questo sito", [
+   "Questo sito non installa cookie di profilazione né di statistica e non usa strumenti di analisi del traffico. Se in futuro ne aggiungeremo, aggiorneremo questa pagina e ti chiederemo il consenso prima di attivarli.",
+   "Usiamo una sola memoria tecnica del tuo browser (localStorage), chiamata <b>omo_consent</b>: ricorda la scelta fatta nel banner e dura al massimo 12 mesi. È necessaria per non riproporti il banner a ogni visita e non richiede consenso."]),
+  ("Contenuti esterni, solo con il tuo consenso", [
+   "Il calendario di prenotazione Cal.com può essere incorporato nella pagina. Si carica solo se lo accetti dal banner o se premi «Mostra il calendario qui». Quando si carica, Cal.com riceve il tuo indirizzo IP e può usare propri cookie tecnici, secondo la sua informativa. Se rifiuti, il pulsante di prenotazione apre Cal.com in un'altra scheda.",
+   "Caratteri tipografici, elemento 3D e video sono ospitati su questo sito: non inviano dati a terzi.",
    "I link a WhatsApp e ai siti dei clienti aprono servizi esterni, che applicano le proprie cookie policy."]),
-  ("Come gestire i cookie", ["Puoi sempre bloccare o cancellare i cookie dalle impostazioni del tuo browser."]),
+  ("Come cambiare la scelta", [
+   "Puoi modificare o revocare la scelta in qualsiasi momento con il link «Gestisci cookie» in fondo al sito, oppure <a href=\"../#cookie\">da qui</a>. Rifiutare è semplice quanto accettare. Puoi anche bloccare o cancellare i dati del sito dalle impostazioni del browser."]),
  ]),
  "es": ("Política de cookies", [
-  ("Cookies que utiliza esta web", [
-   "Esta web no instala cookies propias, ni cookies de análisis o de publicidad. Por eso no te pedimos el consentimiento con un banner.",
-   "La web no utiliza herramientas de analítica. Si en el futuro las añadimos, actualizaremos esta página y te pediremos el consentimiento antes de activarlas."]),
-  ("Servicios externos", [
-   "Para las tipografías y el elemento 3D, la web carga archivos de Google Fonts (Google) y cdnjs (Cloudflare). Estos servicios no instalan cookies a través de la web, pero reciben la dirección IP de tu navegador. Tienes los detalles en la política de privacidad.",
+  ("Qué utiliza esta web", [
+   "Esta web no instala cookies de perfilado ni de analítica y no utiliza herramientas de análisis de tráfico. Si en el futuro las añadimos, actualizaremos esta página y te pediremos el consentimiento antes de activarlas.",
+   "Usamos una única memoria técnica de tu navegador (localStorage), llamada <b>omo_consent</b>: recuerda la elección hecha en el aviso y dura como máximo 12 meses. Es necesaria para no volver a mostrarte el aviso en cada visita y no requiere consentimiento."]),
+  ("Contenidos externos, solo con tu consentimiento", [
+   "El calendario de reservas de Cal.com puede incrustarse en la página. Solo se carga si lo aceptas en el aviso o si pulsas «Mostrar el calendario aquí». Cuando se carga, Cal.com recibe tu dirección IP y puede usar cookies técnicas propias, según su política. Si lo rechazas, el botón de reserva abre Cal.com en otra pestaña.",
+   "Las tipografías, el elemento 3D y los vídeos están alojados en esta web: no envían datos a terceros.",
    "Los enlaces a WhatsApp y a las webs de clientes abren servicios externos, que aplican sus propias políticas de cookies."]),
-  ("Cómo gestionar las cookies", ["Puedes bloquear o borrar las cookies en cualquier momento desde la configuración de tu navegador."]),
+  ("Cómo cambiar tu elección", [
+   "Puedes modificar o retirar tu elección en cualquier momento con el enlace «Gestionar cookies» al pie de la web, o <a href=\"../#cookie\">desde aquí</a>. Rechazar es tan fácil como aceptar. También puedes bloquear o borrar los datos del sitio desde la configuración de tu navegador."]),
  ]),
  "en": ("Cookie policy", [
-  ("Cookies used by this site", [
-   "This site sets no cookies of its own, and no analytics or advertising cookies. That is why we do not show a consent banner.",
-   "The site uses no traffic analytics. If we add any in future, we will update this page and ask for your consent before switching them on."]),
-  ("External services", [
-   "For typefaces and the 3D element, the site loads files from Google Fonts (Google) and cdnjs (Cloudflare). These services set no cookies through this site, but they receive your browser's IP address. Details are in the privacy policy.",
+  ("What this site uses", [
+   "This site sets no profiling or analytics cookies and uses no traffic analytics. If we add any in future, we will update this page and ask for your consent before switching them on.",
+   "We use a single technical memory in your browser (localStorage), called <b>omo_consent</b>: it remembers the choice you made in the banner and lasts at most 12 months. It is needed so the banner does not return on every visit and does not require consent."]),
+  ("External content, only with your consent", [
+   "The Cal.com booking calendar can be embedded in the page. It loads only if you accept it in the banner or press \u201cShow the calendar here\u201d. When it loads, Cal.com receives your IP address and may use its own technical cookies, under its own policy. If you decline, the booking button opens Cal.com in a new tab.",
+   "Typefaces, the 3D element and videos are hosted on this site: they send no data to third parties.",
    "Links to WhatsApp and to client websites open external services, which apply their own cookie policies."]),
-  ("Managing cookies", ["You can block or delete cookies at any time in your browser settings."]),
+  ("How to change your choice", [
+   "You can change or withdraw your choice at any time with the \u201cManage cookies\u201d link at the bottom of the site, or <a href=\"../#cookie\">from here</a>. Declining is as easy as accepting. You can also block or delete site data in your browser settings."]),
  ]),
 },
 "legal": {

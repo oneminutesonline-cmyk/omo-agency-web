@@ -8,11 +8,11 @@ X = {
  "html_lang": {"it": "it", "es": "es", "en": "en"},
  "og_locale": {"it": "it_IT", "es": "es_ES", "en": "en_GB"},
  "title": {
-  "it": "OMO Agency | Gestione CAE, documenti e AI per imprese edili",
+  "it": "OMO Agency | Documenti, sicurezza di cantiere e AI per imprese edili",
   "es": "OMO Agency | Gestión CAE, documentación e IA para constructoras",
   "en": "OMO Agency | CAE management, documentation and AI for construction"},
  "desc": {
-  "it": "Sistemi su misura per imprese di costruzione da 10 dipendenti in su, in Spagna e Italia: gestione CAE e documentale, app su misura, adozione e formazione AI.",
+  "it": "Sistemi su misura per imprese edili da 10 dipendenti in su: documenti di sicurezza e idoneità (DURC, DUVRI, POS), app su misura, adozione e formazione AI anche finanziata.",
   "es": "Sistemas a medida para constructoras de 10 empleados o más en España e Italia: gestión CAE y documental, apps a medida, adopción y formación en IA.",
   "en": "Custom systems for construction companies with 10+ employees in Spain and Italy: CAE and document management, custom apps, AI adoption and training."},
  "skip": {"it": "Vai al contenuto", "es": "Saltar al contenido", "en": "Skip to content"},
@@ -29,12 +29,12 @@ X = {
  "dove_h2": {"it": "Spagna e Italia, con la stessa attenzione", "es": "España e Italia, con la misma dedicación", "en": "Spain and Italy, with the same care"},
  "dove_es_name": {"it": "Spagna", "es": "España", "en": "Spain"},
  "dove_es_text": {
-  "it": "In tutta la Spagna, da remoto. Lavoriamo con imprese a Barcellona, Madrid e Valencia, sulle piattaforme CAE che i loro clienti impongono.",
+  "it": "In tutta la Spagna, da remoto. Lavoriamo con imprese a Barcellona, Madrid e Valencia, sulle piattaforme CAE (il sistema spagnolo di coordinamento della sicurezza tra imprese) che i loro clienti impongono.",
   "es": "En toda España, en remoto. Trabajamos con empresas en Barcelona, Madrid y Valencia, en las plataformas CAE que exigen sus clientes.",
   "en": "Across Spain, remotely. We work with companies in Barcelona, Madrid and Valencia, on the CAE platforms their clients require."},
  "dove_it_name": {"it": "Italia", "es": "Italia", "en": "Italy"},
  "dove_it_text": {
-  "it": "Imprese di costruzione e percorsi di formazione AI per aziende italiane, che possono rientrare nei bandi pubblici per la formazione.",
+  "it": "Imprese edili: documenti di sicurezza e idoneità (DURC, DUVRI, POS, patente a crediti) e percorsi di formazione AI, che possono essere finanziati con fondi interprofessionali o bandi pubblici.",
   "es": "Empresas constructoras y programas de formación en IA para empresas italianas, que pueden acogerse a convocatorias públicas de formación.",
   "en": "Construction companies and AI training programmes for Italian businesses, which may qualify for public training grants."},
  "dove_langs": {"it": "Lavoriamo in italiano, spagnolo e inglese.", "es": "Trabajamos en español, italiano e inglés.", "en": "We work in English, Spanish and Italian."},

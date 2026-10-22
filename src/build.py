@@ -2,15 +2,18 @@ import json, re, base64, html, os, shutil, urllib.parse, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extra import X, LANGS, DOMAIN, EMAIL, PHONE, PHONE_TEL, WA, SLUGS
 from legal import PAGES, UPD
+import more
+from more import BOOK_URL, BOOK_EMBED, CONSENT_VERSION, MOCK, VIDEO_LANGS, CALC_COST, CALC_FEE, LOCALE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def P(*a): return os.path.join(ROOT, *a)
 def b64(path): return base64.b64encode(open(P(path), 'rb').read()).decode()
 
-T = json.load(open(P('src', 'i18n.json')))
-BLOG = json.load(open(P('data', 'blog.json')))
-LIPOSTS = json.load(open(P('data', 'linkedin.json')))
-TPL = open(P('src', 'template.html')).read()
+T = json.load(open(P('src', 'i18n.json'), encoding='utf-8'))
+BLOG = json.load(open(P('data', 'blog.json'), encoding='utf-8'))
+LIPOSTS = json.load(open(P('data', 'linkedin.json'), encoding='utf-8'))
+TPL = open(P('src', 'template.html'), encoding='utf-8').read()
+FONTCSS = open(P('src', 'fonts.css'), encoding='utf-8').read().replace(chr(10), '').replace('  ', ' ')
 LOGO = b64('assets/logo160.png')
 PORT = b64('assets/portrait.webp')
 OUT = P('_site')
@@ -61,6 +64,20 @@ def li_html(lang):
                      '' if p['images'] else ' noimg', photos, html.escape(L['meta']), paras, note, html.escape(p['url']), LI_UI['cta'][lang]))
     return '<div class="li"><h3>%s</h3>%s</div>' % (LI_UI['h3'][lang], ''.join(cards))
 
+def video_section(lang):
+    if lang not in VIDEO_LANGS: return ''
+    def vid(n, label, preload):
+        return ('<video src="/assets/video/%s-%s.mp4" poster="/assets/video/%s-%s.jpg" controls playsinline preload="%s" aria-label="%s"></video>'
+                % (n, lang, n, lang, preload, html.escape(label)))
+    demos = ''.join('<figure>%s<figcaption>%s</figcaption></figure>' % (vid('d%d' % i, X['vid_d%d' % i][lang], 'none'), X['vid_d%d' % i][lang]) for i in range(1, 5))
+    return ('<section id="video"><div class="wrap"><div class="tube" aria-hidden="true"></div><div class="tag">%s</div><h2>%s</h2>'
+            '<div class="vid-layout"><div class="vid-main">%s</div><div><h3 class="vid-h3">%s</h3><div class="vid-grid">%s</div></div></div></div></section>') % (
+            X['vid_tag'][lang], X['vid_h2'][lang], vid('30', X['vid_main'][lang], 'metadata'), X['vid_demos'][lang], demos)
+
+def mock_gest(lang):
+    return chr(10).join('          <div class="row"><span class="name">%s</span><span class="meta">%s</span><span class="status %s">%s</span></div>'
+                     % (html.escape(n), m, c, html.escape(s)) for n, m, s, c in MOCK[lang]['gest'])
+
 def jsonld(lang, url):
     svcs = [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": plain(T['svc%02d_title' % i][lang]),
              "description": plain(T['svc%02d_desc' % i][lang])}} for i in range(1, 7)]
@@ -105,6 +122,7 @@ def build_home(lang):
     worker = {"it": "1 lavoratore", "es": "1 trabajador", "en": "1 worker"}[lang]
     jsdata = {
         "svc": {"%02d" % i: [T['svc%02d_title' % i][lang], T['svc%02d_desc' % i][lang]] for i in range(1, 7)},
+        "calc": {"loc": LOCALE[lang], "days": 21.7, "now": X['calc_now'][lang], "months": X['calc_months'][lang]},
         "copied": T['contact_copied'][lang], "email": EMAIL,
         "mailSubject": plain(T['contact_mail_subject'][lang]), "mailBody": plain(T['contact_mail_body'][lang]),
         "formErr": X['f_err'][lang], "consentErr": X['consent_err'][lang], "consentLine": X['consent_line'][lang],
@@ -118,6 +136,11 @@ def build_home(lang):
         "hub1": hub_meta(lang, 3, 14), "hub2": hub_meta(lang, 1, 5), "hub3": hub_meta(lang, 2, 8), "hub4": hub_meta(lang, 1, 3),
         "cae1": "2 " + docs, "cae2": worker, "cae4": "3 " + docs,
         "langnote": '',
+        "calc_cost": str(CALC_COST), "calc_fee": str(CALC_FEE), "fontcss": FONTCSS, "book_href": html.escape(BOOK_URL), "book_embed": html.escape(BOOK_EMBED), "consent_version": str(CONSENT_VERSION),
+        "hero_ghost": ('<a class="btn btn-ghost" href="#video">%s</a>' if lang in VIDEO_LANGS else '<a class="btn btn-ghost" href="#piattaforme">%s</a>') % T['hero_cta_ghost'][lang],
+        "video_section": video_section(lang), "mock_gest": mock_gest(lang),
+        "hub_n1": MOCK[lang]['hub'][0], "hub_n2": MOCK[lang]['hub'][1], "hub_n3": MOCK[lang]['hub'][2], "hub_n4": MOCK[lang]['hub'][3],
+        "cae_n1": MOCK[lang]['cae'][0], "cae_n2": MOCK[lang]['cae'][1], "cae_n3": MOCK[lang]['cae'][2], "cae_n4": MOCK[lang]['cae'][3],
         "posts": posts_html(lang), "linkedin": li_html(lang), "wa_href": html.escape(wa), "mail_href": html.escape(mail),
         "email": EMAIL, "phone": PHONE, "phone_tel": PHONE_TEL,
         "tagline": nodot(T['footer_tagline'][lang]),
@@ -129,7 +152,7 @@ def build_home(lang):
     left = re.findall(r'\{\{[^}]+\}\}', out)
     assert not left, left
     os.makedirs(f"{OUT}/{lang}", exist_ok=True)
-    open(f"{OUT}/{lang}/index.html", 'w').write(out)
+    open(f"{OUT}/{lang}/index.html", 'w', encoding='utf-8').write(out)
     return out
 
 LEGAL_CSS = """:root{--calce:#E4E6E1;--lastra:#F3F4F1;--acciaio:#1C2226;--ink2:#4A5358;--giallo:#F2B705;--linea:#C4C9C4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -159,14 +182,13 @@ def build_legal(lang, kind):
 <title>{title} | OMO Agency</title><meta name="description" content="{title}, OMO Agency, CM Digital S.R.L.S.">
 <meta name="robots" content="noindex, follow"><link rel="canonical" href="{url}">{alts}
 <link rel="icon" href="data:image/png;base64,{LOGO}">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<style>{LEGAL_CSS}</style></head><body><div class="w">
+<style>{FONTCSS}{LEGAL_CSS}</style></head><body><div class="w">
 <header><a class="b" href="../"><img src="data:image/png;base64,{LOGO}" alt="{X['logo_alt'][lang]}" width="36" height="36">OMO</a><span class="langs"><a class="back" href="../">{X['back'][lang]}</a>{langs}</span></header>
 <main><h1>{title}</h1><p class="u">{UPD[lang]}</p>{body}</main>
-<footer>&copy; 2026 OMO Agency, by CM Digital S.R.L.S. {X['legal_office'][lang]}: Via Campo La Guzza 7/A, 03030 Broccostella (FR), {X['country'][lang]}. {X['vat'][lang]} 03187650605.</footer>
+<footer><a href="../#cookie">{X['ck_manage'][lang]}</a> &middot; &copy; 2026 OMO Agency, by CM Digital S.R.L.S. {X['legal_office'][lang]}: Via Campo La Guzza 7/A, 03030 Broccostella (FR), {X['country'][lang]}. {X['vat'][lang]} 03187650605.</footer>
 </div></body></html>"""
     os.makedirs(f"{OUT}/{lang}/{sl[kind]}", exist_ok=True)
-    open(f"{OUT}/{lang}/{sl[kind]}index.html", 'w').write(page)
+    open(f"{OUT}/{lang}/{sl[kind]}index.html", 'w', encoding='utf-8').write(page)
 
 def build_root():
     alts = ''.join('<link rel="alternate" hreflang="%s" href="%s/%s/">' % (l, DOMAIN, l) for l in LANGS) + '<link rel="alternate" hreflang="x-default" href="%s/">' % DOMAIN
@@ -177,12 +199,15 @@ def build_root():
 <script>(function(){{try{{var l=(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();location.replace((l==='it'||l==='es'?l:'en')+'/');}}catch(e){{}}}})();</script>
 <style>body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#E4E6E1;color:#1C2226;font:600 18px system-ui,sans-serif}}nav{{display:flex;gap:20px}}a{{color:inherit}}</style>
 </head><body><nav aria-label="Language">{links}</nav></body></html>"""
-    open(f"{OUT}/index.html", 'w').write(page)
+    open(f"{OUT}/index.html", 'w', encoding='utf-8').write(page)
 
 if __name__ == '__main__':
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(f"{OUT}/assets")
     shutil.copy(P('assets', 'omo-logo.png'), f"{OUT}/assets/omo-logo.png")
+    shutil.copy(P('assets', 'three.min.js'), f"{OUT}/assets/three.min.js")
+    shutil.copytree(P('assets', 'fonts'), f"{OUT}/assets/fonts")
+    shutil.copytree(P('assets', 'video'), f"{OUT}/assets/video")
     for l in LANGS:
         build_home(l)
         for k in ('privacy', 'cookie', 'legal'):
@@ -190,5 +215,5 @@ if __name__ == '__main__':
     build_root()
     open(f"{OUT}/.nojekyll", 'w').write('')
     open(f"{OUT}/CNAME", 'w').write('1minutesonline.agency')
-    for r, d, f in os.walk(OUT):
-        for x in f: print(os.path.join(r, x), os.path.getsize(os.path.join(r, x)))
+    n = sum(len(f) for _, _, f in os.walk(OUT))
+    print('sito generato:', n, 'file in', OUT)
