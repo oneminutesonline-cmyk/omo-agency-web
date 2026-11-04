@@ -3,6 +3,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extra import X, LANGS, DOMAIN, EMAIL, PHONE, PHONE_TEL, WA, SLUGS
 from legal import PAGES, UPD
 import more
+import agenti
+import launcher
 from more import BOOK_URL, BOOK_EMBED, CONSENT_VERSION, MOCK, VIDEO_LANGS, CALC_COST, CALC_FEE, LOCALE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -127,6 +129,7 @@ def build_home(lang):
         "mailSubject": plain(T['contact_mail_subject'][lang]), "mailBody": plain(T['contact_mail_body'][lang]),
         "formErr": X['f_err'][lang], "consentErr": X['consent_err'][lang], "consentLine": X['consent_line'][lang],
         "f": {"name": X['f_name'][lang], "company": X['f_company'][lang], "email": X['f_email'][lang], "size": X['f_size'][lang]},
+        "ag": agenti.ag_js(lang),
         "menuOpen": T['nav_menuLabel'][lang], "menuClose": X['menu_close'][lang]}
     v = {
         "url": url, "domain": DOMAIN, "og_alt": og_alt, "logo_b64": LOGO, "portrait_b64": PORT,
@@ -138,7 +141,7 @@ def build_home(lang):
         "langnote": '',
         "calc_cost": str(CALC_COST), "calc_fee": str(CALC_FEE), "fontcss": FONTCSS, "book_href": html.escape(BOOK_URL), "book_embed": html.escape(BOOK_EMBED), "consent_version": str(CONSENT_VERSION),
         "hero_ghost": ('<a class="btn btn-ghost" href="#video">%s</a>' if lang in VIDEO_LANGS else '<a class="btn btn-ghost" href="#piattaforme">%s</a>') % T['hero_cta_ghost'][lang],
-        "video_section": video_section(lang), "mock_gest": mock_gest(lang),
+        "video_section": video_section(lang), "launcher": launcher.launcher_html(lang, lang in VIDEO_LANGS), "mock_gest": mock_gest(lang),
         "hub_n1": MOCK[lang]['hub'][0], "hub_n2": MOCK[lang]['hub'][1], "hub_n3": MOCK[lang]['hub'][2], "hub_n4": MOCK[lang]['hub'][3],
         "cae_n1": MOCK[lang]['cae'][0], "cae_n2": MOCK[lang]['cae'][1], "cae_n3": MOCK[lang]['cae'][2], "cae_n4": MOCK[lang]['cae'][3],
         "posts": posts_html(lang), "linkedin": li_html(lang), "wa_href": html.escape(wa), "mail_href": html.escape(mail),
