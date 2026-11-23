@@ -181,7 +181,7 @@ h1{font:900 clamp(44px,9vw,72px)/.95 'Big Shoulders Display','Arial Narrow',sans
 h2{font:800 30px/1 'Big Shoulders Display','Arial Narrow',sans-serif;margin:36px 0 8px}
 p{margin:10px 0}.u{color:var(--ink2);font-size:15px}a{color:inherit;text-decoration-color:var(--giallo);text-decoration-thickness:2px;text-underline-offset:4px}
 .back{font-weight:600}.langs a{margin-left:10px;font-size:14px;font-weight:700}
-footer{margin-top:56px;padding-top:16px;border-top:6px solid var(--giallo);font-size:11.5px;color:var(--ink2)}
+footer{margin-top:56px;padding-top:16px;border-top:6px solid var(--giallo);font-size:12.5px;color:var(--ink2)}
 :focus-visible{outline:3px solid var(--acciaio);outline-offset:3px}"""
 
 def build_legal(lang, kind):

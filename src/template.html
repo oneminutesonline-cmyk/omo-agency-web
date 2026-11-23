@@ -602,6 +602,32 @@ footer{position:relative;z-index:1;padding-block:44px calc(44px + env(safe-area-
 .proof .pn{font-weight:600}
 .proof .pc{font-weight:700;text-decoration:underline;text-decoration-color:var(--giallo);text-decoration-thickness:2px;text-underline-offset:3px}
 .proof .pc::after{content:" →"}
+
+/* --- novembre 2026: telefono, testi leggibili e bottoni facili da toccare --- */
+@media (max-width:820px){
+  .ag-lbl{font-size:12px;letter-spacing:.08em;padding:0 11px;min-height:40px}
+  .ag-tip,.ag-count{font-size:13px}
+  .ag-pick legend,.proof b,.cards small,.status,.steps span{font-size:13px}
+  .legal-line,footer{font-size:13px}
+  .foot nav a,.legal a{display:flex;align-items:center;min-height:44px}
+  .foot nav{gap:0}
+  .langs a{padding:10px 13px}
+  .copy{min-height:44px;padding:8px 18px;font-size:15px}
+  .direct a{display:inline-block;padding-block:8px}
+  .linkbtn,.sheet-body button:not(.tile):not(.sheet-x){min-height:44px}
+  .linkbtn{padding-block:8px}
+  .sheet-body a:not(.btn){text-underline-offset:4px}
+  #video video{display:block}
+  /* link dentro al testo: area di tocco piu' alta senza spostare le righe */
+  .hero-micro a,.sheet-body p a,.sheet-body li a,.legal-line a{display:inline-block;padding-block:12px;margin-block:-12px}
+  /* banner cookie: prima occupava quasi meta' schermo e copriva il menu */
+  .ck{padding:12px 14px 6px}
+  .ck-t{font-size:19px;margin-bottom:4px}
+  .ck p{font-size:13px;line-height:1.4}
+  .ck-btns{gap:8px;margin-top:8px}
+  .ck-btns .btn{flex:1 1 0;min-height:44px;padding:8px 10px}
+  .ck-btns .linkbtn{flex:0 0 100%;text-align:center;min-height:40px;padding:6px 0}
+}
 </style>
 </head>
 <body>
@@ -1562,6 +1588,25 @@ var OMO = {{v:jsdata}};
 <script>
 /* "Caso reale": apre i clienti e mostra subito il caso */
 (function(){var p=document.querySelector('.proof'); if(!p)return; p.addEventListener('click',function(){setTimeout(function(){var b=document.querySelector('[data-toggle="d-acro"]'); if(b&&b.getAttribute('aria-expanded')!=='true')b.click(); var d=document.getElementById('d-acro'); if(d)setTimeout(function(){d.scrollIntoView({block:'center'});},120);},80);});})();
+</script>
+<script>
+/* Telefono: i video sono orizzontali e hanno la grafica in sovrimpressione, che in verticale resta minuscola. Al play si aprono a schermo intero e, dove il telefono lo permette, in orizzontale. */
+(function(){
+  var phone=matchMedia('(max-width: 820px) and (pointer: coarse)');
+  document.querySelectorAll('#video video').forEach(function(v){
+    v.addEventListener('play',function(){
+      if(!phone.matches||matchMedia('(orientation: landscape)').matches||v.dataset.fs==='no') return;
+      try{
+        if(v.requestFullscreen){
+          v.requestFullscreen().then(function(){try{screen.orientation.lock('landscape').catch(function(){});}catch(e){}}).catch(function(){});
+        }else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();}
+      }catch(e){}
+    });
+  });
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement){try{screen.orientation.unlock();}catch(e){}}
+  });
+})();
 </script>
 </body>
 </html>
