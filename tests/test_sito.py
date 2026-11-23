@@ -46,6 +46,11 @@ for l, h in HOME.items():
     check('id="inizia"' in h, f'{l}: manca la sezione come iniziare')
     check(h.index('class="hero-ctas"') < h.index('id="metodo"'), f'{l}: la call non e\' nel hero')
 check('id="video"' in HOME['it'] and 'id="video"' in HOME['es'], 'video IT/ES mancanti')
+# video di novembre 2026: ogni lingua mostra solo i video che esistono davvero, e nessun file vecchio resta
+for l, n in (('it', 6), ('es', 9)):
+    check(len(re.findall(r'<video ', HOME[l])) == n, f'{l}: attesi {n} video, trovati {len(re.findall(r"<video ", HOME[l]))}')
+    check('/assets/video/cantiere-fermo-%s.mp4' % l in HOME[l], f'{l}: manca il video principale')
+check(not any(re.fullmatch(r'(30|d\d)-(it|es)\.(mp4|jpg)', f) for f in os.listdir(os.path.join(ROOT, 'assets', 'video'))), 'video vecchi ancora presenti')
 
 it = visible(HOME['it'])
 for w in ('Obralia', 'Nalanda', 'eCordina', 'andamio', 'Calle ', 'Reforma', 'Rehabilit', 'Presupuesto', 'Aprobado', 'En obra'):

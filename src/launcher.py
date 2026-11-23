@@ -11,7 +11,7 @@ X.update({
  "lc_back": {"it": "Indietro", "es": "Atrás", "en": "Back"},
  "lc_close": {"it": "Chiudi", "es": "Cerrar", "en": "Close"},
  "lc_demo": {"it": "Guarda la demo", "es": "Mira la demo", "en": "Watch the demo"},
- "lc_demo_h": {"it": "In 30 secondi", "es": "En 30 segundos", "en": "In 30 seconds"},
+ "lc_demo_h": {"it": "Video brevi", "es": "Vídeos breves", "en": "Short videos"},
  "lc_metodo": {"it": "Come lavoriamo", "es": "Cómo trabajamos", "en": "How we work"},
  "lc_metodo_h": {"it": "Da cinque processi a un sistema", "es": "De cinco procesos a un sistema", "en": "From five processes to one system"},
  "lc_agenti": {"it": "Agenti AI", "es": "Agentes IA", "en": "AI agents"},

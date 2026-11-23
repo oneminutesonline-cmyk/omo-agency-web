@@ -66,15 +66,26 @@ def li_html(lang):
                      '' if p['images'] else ' noimg', photos, html.escape(L['meta']), paras, note, html.escape(p['url']), LI_UI['cta'][lang]))
     return '<div class="li"><h3>%s</h3>%s</div>' % (LI_UI['h3'][lang], ''.join(cards))
 
+# Video di novembre 2026 (riprese del 22/11): (nome file senza lingua, lingue in cui esiste). Il primo e' il principale.
+VIDEOS = [
+    ("cantiere-fermo", ("it", "es")), ("quattro-cose", ("es",)), ("commerciali", ("es",)),
+    ("semaforo", ("it", "es")), ("subappaltatori", ("es",)), ("commessa", ("it", "es")),
+    ("preventivi", ("it", "es")), ("partner", ("it", "es")), ("metodo", ("it", "es")),
+]
+
 def video_section(lang):
     if lang not in VIDEO_LANGS: return ''
     def vid(n, label, preload):
         return ('<video src="/assets/video/%s-%s.mp4" poster="/assets/video/%s-%s.jpg" controls playsinline preload="%s" aria-label="%s"></video>'
                 % (n, lang, n, lang, preload, html.escape(label)))
-    demos = ''.join('<figure>%s<figcaption>%s</figcaption></figure>' % (vid('d%d' % i, X['vid_d%d' % i][lang], 'none'), X['vid_d%d' % i][lang]) for i in range(1, 5))
+    mine = [n for n, langs in VIDEOS if lang in langs]
+    main, rest = mine[0], mine[1:]
+    cap = lambda n: X['vid_' + n.replace('-', '_')][lang]
+    grid = ''.join('<figure>%s<figcaption>%s</figcaption></figure>' % (vid(n, cap(n), 'none'), cap(n)) for n in rest)
     return ('<section id="video"><div class="wrap"><div class="tube" aria-hidden="true"></div><div class="tag">%s</div><h2>%s</h2>'
-            '<div class="vid-layout"><div class="vid-main">%s</div><div><h3 class="vid-h3">%s</h3><div class="vid-grid">%s</div></div></div></div></section>') % (
-            X['vid_tag'][lang], X['vid_h2'][lang], vid('30', X['vid_main'][lang], 'metadata'), X['vid_demos'][lang], demos)
+            '<div class="vid-layout"><div class="vid-main"><figure>%s<figcaption>%s</figcaption></figure></div>'
+            '<div><h3 class="vid-h3">%s</h3><div class="vid-grid">%s</div></div></div></div></section>') % (
+            X['vid_tag'][lang], X['vid_h2'][lang], vid(main, cap(main), 'metadata'), cap(main), X['vid_demos'][lang], grid)
 
 def mock_gest(lang):
     return chr(10).join('          <div class="row"><span class="name">%s</span><span class="meta">%s</span><span class="status %s">%s</span></div>'

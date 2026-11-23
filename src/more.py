@@ -62,16 +62,17 @@ X.update({
 
  # ---- video
  "vid_tag": {"it": "Guardalo in azione", "es": "Míralo en acción", "en": "See it in action"},
- "vid_h2": {"it": "30 secondi per capire cosa facciamo", "es": "30 segundos para entender qué hacemos", "en": "30 seconds to see what we do"},
- "vid_main": {
-  "it": "Video di presentazione di Eleonora Saccucci, OMO Agency",
-  "es": "Vídeo de presentación de Eleonora Saccucci, OMO Agency",
-  "en": "Presentation video by Eleonora Saccucci, OMO Agency"},
- "vid_demos": {"it": "Quattro demo per reparto", "es": "Cuatro demos por departamento", "en": "Four demos by department"},
- "vid_d1": {"it": "Amministrazione", "es": "Administración", "en": "Administration"},
- "vid_d2": {"it": "Sicurezza e subappalti", "es": "Seguridad y CAE", "en": "Safety and subcontractors"},
- "vid_d3": {"it": "Cantiere", "es": "Obra", "en": "Job site"},
- "vid_d4": {"it": "Commerciale", "es": "Comercial", "en": "Sales"},
+ "vid_h2": {"it": "Un video per ogni problema dell'impresa", "es": "Un vídeo para cada problema de la empresa", "en": "One video for every problem a company has"},
+ "vid_demos": {"it": "Gli altri video", "es": "Los demás vídeos", "en": "More videos"},
+ "vid_cantiere_fermo": {"it": "Operaio fermo davanti al cantiere", "es": "Trabajador parado en la obra", "en": "Worker stopped at the job site"},
+ "vid_quattro_cose": {"it": "Quattro cose in un solo sistema", "es": "Cuatro cosas en un solo sistema", "en": "Four things in one system"},
+ "vid_commerciali": {"it": "Per i commerciali", "es": "Para comerciales", "en": "For sales teams"},
+ "vid_semaforo": {"it": "Documenti degli operai, col semaforo", "es": "Documentos de trabajadores, con semáforo", "en": "Worker documents, with a traffic light"},
+ "vid_subappaltatori": {"it": "Subappaltatori in regola", "es": "Subcontratas en regla", "en": "Compliant subcontractors"},
+ "vid_commessa": {"it": "La commessa in tempo reale", "es": "La obra en tiempo real", "en": "The job in real time"},
+ "vid_preventivi": {"it": "Preventivi veloci", "es": "Presupuestos rápidos", "en": "Fast quotes"},
+ "vid_partner": {"it": "Per chi accompagna le imprese", "es": "Para quien acompaña a las empresas", "en": "For those who support companies"},
+ "vid_metodo": {"it": "Il metodo in sei passi", "es": "El método en seis pasos", "en": "The six-step method"},
 
  # ---- cookie banner
  "ck_title": {"it": "La tua privacy", "es": "Tu privacidad", "en": "Your privacy"},
