@@ -11,7 +11,7 @@ Se Chrome o Edge non ci sono, la prova viene saltata (esce con 0 e lo scrive).
 """
 import http.server, json, os, re, subprocess, sys, tempfile, threading, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
-from html import unescape
+from html import escape, unescape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, '_site')
@@ -65,6 +65,8 @@ FINE = """<script>(function(){%s
       largo: document.documentElement.scrollWidth > window.innerWidth
     };
     var p = document.createElement('pre'); p.id = '__esito'; p.hidden = true; p.textContent = JSON.stringify(r); document.body.appendChild(p);
+    /* nelle schermate: come la vede chi tocca lo schermo, senza il contorno del fuoco su «Gracias» e sull'avviso */
+    if (/[?&]foto=1/.test(location.search) && /^(gracias|fallo)$/.test(r.fuoco || '')) document.activeElement.blur();
   }, 400); });
 })();</script>"""
 
@@ -96,12 +98,12 @@ class Mano(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(u.query)
         if u.path == '/__cornice':
-            self.manda((CORNICE % (q['u'][0].replace('"', ''), int(q['w'][0]), int(q['h'][0]))).encode('utf-8'), 'text/html')
+            self.manda((CORNICE % (escape(q['u'][0], quote=True), int(q['w'][0]), int(q['h'][0]))).encode('utf-8'), 'text/html')
             return
         f = os.path.normpath(os.path.join(SITE, urllib.parse.unquote(u.path).lstrip('/')))
         if os.path.isdir(f):
             f = os.path.join(f, 'index.html')
-        if not f.startswith(SITE) or not os.path.isfile(f):
+        if not f.startswith(SITE + os.sep) or not os.path.isfile(f):  # mai file fuori da _site
             self.send_error(404)
             return
         dati = open(f, 'rb').read()
@@ -227,7 +229,7 @@ def foto(browser, base, cartella):
         n, g, p, m, w = l
         png = os.path.join(cartella, f'{n}_{w}.png')
         alto = (esito(browser, base, g, p, m, w) or {}).get('alto') or 2400  # altezza vera della pagina in quello stato
-        chrome(browser, [f'--screenshot={png}', f'--window-size={w},{alto}'], cornice(base, g, p, m, w, alto))
+        chrome(browser, [f'--screenshot={png}', f'--window-size={w},{alto}'], cornice(base, g, p, m, w, alto, '&foto=1'))
         return png
     with ThreadPoolExecutor(4) as ex:
         for png in ex.map(scatta, [(n, g, p, m, w) for n, g, p, m in FOTO for w in (375, 1280)]):

@@ -41,6 +41,8 @@ a{color:inherit;text-decoration-thickness:2px;text-underline-offset:4px}
 b,strong{font-weight:700}
 :focus-visible{outline:3px solid var(--carta);outline-offset:3px;border-radius:6px}
 [hidden]{display:none !important}
+/* «Gracias» e l'avviso ricevono il fuoco dallo script: a chi usa la tastiera il contorno si mostra con più aria */
+.gracias:focus-visible,.fallo:focus-visible{outline-offset:10px}
 
 .pagina,.pie{max-width:1240px;margin-inline:auto;padding-inline:var(--margine)}
 .pagina{padding-top:var(--s4)}
@@ -217,6 +219,16 @@ h1 .alza{position:relative;top:-.17em}
         <p class="error" id="e-consenso"></p>
       </div>
 
+      <noscript>
+        <div class="fallo">
+          <p class="falloT">{{sinjs}}</p>
+          <ul class="contactos">
+            <li><a href="tel:{{tel_href}}">{{tel}}</a></li>
+            <li><a href="{{wa_href}}">WhatsApp</a></li>
+            <li><a href="{{mail_href}}">{{email}}</a></li>
+          </ul>
+        </div>
+      </noscript>
       <div class="fallo" id="fallo" tabindex="-1" hidden>
         <p class="falloT">{{fallo_titulo}}</p>
         <ul class="contactos">
@@ -231,16 +243,6 @@ h1 .alza{position:relative;top:-.17em}
       <p class="oculto" id="estado" role="status" aria-live="polite"></p>
       <p class="despues">{{despues}}</p>
 
-      <noscript>
-        <div class="fallo">
-          <p class="falloT">{{sinjs}}</p>
-          <ul class="contactos">
-            <li><a href="tel:{{tel_href}}">{{tel}}</a></li>
-            <li><a href="{{wa_href}}">WhatsApp</a></li>
-            <li><a href="{{mail_href}}">{{email}}</a></li>
-          </ul>
-        </div>
-      </noscript>
     </form>
 
     <div class="gracias" id="gracias" tabindex="-1" hidden>
