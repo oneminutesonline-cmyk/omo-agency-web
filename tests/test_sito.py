@@ -170,6 +170,9 @@ for w in ('Supabase', 'Vercel', 'Resend', 'Estados Unidos', 'Meta', 'Cal.com', '
 for l, parole in (('it', ('Supabase', 'Vercel', 'Resend', 'Stati Uniti', 'Facebook', 'Cal.com')), ('en', ('Supabase', 'Vercel', 'Resend', 'United States', 'Facebook', 'Cal.com'))):
     for w in parole:
         check(w in testo(PRIV[l]), f'{l}/privacy: manca «{w}»')
+# la cookie policy non può più dire «nessuna analisi del traffico» senza nominare il contatore delle pagine «diagnóstico»
+for p, w in (('it/cookie', 'conteggio nostro delle visite'), ('es/cookies', 'recuento propio de las visitas'), ('en/cookies', 'our own count of visits')):
+    check(w in testo(ALL[p]), f'{p}: manca il contatore delle pagine «diagnóstico»')
 DATA_NUOVA = {'it': 'Ultimo aggiornamento: 29 novembre 2026', 'es': 'Última actualización: 29 de noviembre de 2026', 'en': 'Last updated: 29 November 2026'}
 for name, h in ALL.items():
     if '/' in name:

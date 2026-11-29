@@ -100,7 +100,8 @@ PAGES = {
 "cookie": {
  "it": ("Cookie policy", [
   ("Cosa usa questo sito", [
-   "Questo sito non installa cookie di profilazione né di statistica e non usa strumenti di analisi del traffico. Se in futuro ne aggiungeremo, aggiorneremo questa pagina e ti chiederemo il consenso prima di attivarli.",
+   "Questo sito non installa cookie di profilazione né di statistica e non usa strumenti di analisi del traffico di terzi. Se in futuro ne aggiungeremo, aggiorneremo questa pagina e ti chiederemo il consenso prima di attivarli.",
+   "Le pagine della diagnosi gratuita (in spagnolo) tengono un conteggio nostro delle visite e dei moduli iniziati, senza cookie e senza dati che ti identificano: lo spieghiamo nell'informativa privacy.",
    "Usiamo una sola memoria tecnica del tuo browser (localStorage), chiamata <b>omo_consent</b>: ricorda la scelta fatta nel banner e dura al massimo 12 mesi. È necessaria per non riproporti il banner a ogni visita e non richiede consenso."]),
   ("Contenuti esterni, solo con il tuo consenso", [
    "Il calendario di prenotazione Cal.com può essere incorporato nella pagina. Si carica solo se lo accetti dal banner o se premi «Mostra il calendario qui». Quando si carica, Cal.com riceve il tuo indirizzo IP e può usare propri cookie tecnici, secondo la sua informativa. Se rifiuti, il pulsante di prenotazione apre Cal.com in un'altra scheda.",
@@ -111,7 +112,8 @@ PAGES = {
  ]),
  "es": ("Política de cookies", [
   ("Qué utiliza esta web", [
-   "Esta web no instala cookies de perfilado ni de analítica y no utiliza herramientas de análisis de tráfico. Si en el futuro las añadimos, actualizaremos esta página y te pediremos el consentimiento antes de activarlas.",
+   "Esta web no instala cookies de perfilado ni de analítica y no utiliza herramientas de análisis de tráfico de terceros. Si en el futuro las añadimos, actualizaremos esta página y te pediremos el consentimiento antes de activarlas.",
+   "Las páginas del diagnóstico gratuito llevan un recuento propio de las visitas y de los formularios empezados, sin cookies y sin datos que te identifiquen: lo explicamos en la política de privacidad.",
    "Usamos una única memoria técnica de tu navegador (localStorage), llamada <b>omo_consent</b>: recuerda la elección hecha en el aviso y dura como máximo 12 meses. Es necesaria para no volver a mostrarte el aviso en cada visita y no requiere consentimiento."]),
   ("Contenidos externos, solo con tu consentimiento", [
    "El calendario de reservas de Cal.com puede incrustarse en la página. Solo se carga si lo aceptas en el aviso o si pulsas «Mostrar el calendario aquí». Cuando se carga, Cal.com recibe tu dirección IP y puede usar cookies técnicas propias, según su política. Si lo rechazas, el botón de reserva abre Cal.com en otra pestaña.",
@@ -122,7 +124,8 @@ PAGES = {
  ]),
  "en": ("Cookie policy", [
   ("What this site uses", [
-   "This site sets no profiling or analytics cookies and uses no traffic analytics. If we add any in future, we will update this page and ask for your consent before switching them on.",
+   "This site sets no profiling or analytics cookies and uses no third-party traffic analytics. If we add any in future, we will update this page and ask for your consent before switching them on.",
+   "The free assessment pages (in Spanish) keep our own count of visits and of forms started, with no cookies and no data that identifies you: the privacy policy explains it.",
    "We use a single technical memory in your browser (localStorage), called <b>omo_consent</b>: it remembers the choice you made in the banner and lasts at most 12 months. It is needed so the banner does not return on every visit and does not require consent."]),
   ("External content, only with your consent", [
    "The Cal.com booking calendar can be embedded in the page. It loads only if you accept it in the banner or press \u201cShow the calendar here\u201d. When it loads, Cal.com receives your IP address and may use its own technical cookies, under its own policy. If you decline, the booking button opens Cal.com in a new tab.",
