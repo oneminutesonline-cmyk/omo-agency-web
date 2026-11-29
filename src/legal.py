@@ -1,5 +1,5 @@
 E = "info@omosupport.com"
-UPD = {"it": "Ultimo aggiornamento: 22 ottobre 2026", "es": "Última actualización: 22 de octubre de 2026", "en": "Last updated: 22 October 2026"}
+UPD = {"it": "Ultimo aggiornamento: 29 novembre 2026", "es": "Última actualización: 29 de noviembre de 2026", "en": "Last updated: 29 November 2026"}
 
 OWNER = {
  "it": "CM Digital S.R.L.S., con sede legale in Via Campo La Guzza 7/A, 03030 Broccostella (FR), Italia, P. IVA e C.F. 03187650605, in persona della legale rappresentante Maria Grazia Serafini. OMO Agency è il marchio con cui CM Digital S.R.L.S. offre i propri servizi.",
@@ -14,7 +14,12 @@ PAGES = {
   ("Quali dati trattiamo", [
    "<b>Dati di navigazione.</b> Per far funzionare il sito, il fornitore di hosting registra dati tecnici come indirizzo IP, data e ora della visita, pagina richiesta e tipo di browser. Non li usiamo per identificarti.",
    "<b>Dati che ci invii tu.</b> Se ci contatti tramite il modulo, via email, WhatsApp o telefono, trattiamo i dati che scegli di darci: nome, azienda, email, numero di dipendenti, numero di telefono e contenuto del messaggio.",
-   "Il modulo di contatto non salva nulla sul sito: prepara un'email che invii tu dal tuo programma di posta. I dati arrivano a noi solo quando la invii."]),
+   "Il modulo di contatto della pagina principale prepara un'email che invii tu dal tuo programma di posta: i dati arrivano a noi solo quando la invii."]),
+  ("Modulo «diagnóstico» e moduli su Facebook e Instagram", [
+   "<b>Modulo «diagnóstico».</b> Nelle pagine della diagnosi gratuita, che sono in spagnolo, il modulo salva quello che invii: nome, telefono o email, ruolo in azienda, numero di lavoratori, pagina da cui lo invii e data in cui accetti di essere contattato. I dati sono salvati in un database ospitato nell'Unione europea (Supabase), tramite un servizio ospitato da Vercel. Li usiamo per chiamarti o scriverti sulla diagnosi e per sapere, nel complesso, da quale pagina arrivano le richieste.",
+   "<b>Avviso via email.</b> Quando invii quel modulo riceviamo un avviso via email con i dati della richiesta. L'avviso parte con Resend, un fornitore che tratta i dati negli Stati Uniti; il trasferimento avviene con le garanzie previste dagli artt. 45 e 46 GDPR.",
+   "<b>Conteggio delle visite.</b> Quelle pagine contano quante volte vengono aperte e quante volte si inizia a compilare il modulo. Il conteggio non usa cookie, non salva nulla nel tuo browser e non conserva dati che ti identificano: somma soltanto, per giorno e per pagina. Come per ogni visita a un sito, il servizio che lo riceve (ospitato da Vercel) tratta dati tecnici come l'indirizzo IP per poter rispondere.",
+   "<b>Moduli dentro Facebook o Instagram.</b> Se compili un nostro modulo senza uscire da Facebook o Instagram, lo fai su Meta: Meta raccoglie le tue risposte secondo la propria informativa e ce le passa. Noi le usiamo per lo stesso scopo: chiamarti o scriverti sulla diagnosi."]),
   ("Perché li trattiamo e su quale base giuridica", [
    "<b>Rispondere alle tue richieste</b> e, se lo chiedi, preparare una proposta: misure precontrattuali richieste dall'interessato (art. 6.1.b GDPR).",
    "<b>Sicurezza e funzionamento del sito</b>: legittimo interesse del titolare (art. 6.1.f GDPR).",
@@ -23,7 +28,7 @@ PAGES = {
   ("Per quanto tempo li conserviamo", [
    "I dati delle richieste di contatto sono conservati per il tempo necessario a gestirle. Se nasce un rapporto contrattuale, per la sua durata e per i tempi previsti dagli obblighi di legge. I dati di navigazione sono conservati dal fornitore di hosting secondo le sue politiche."]),
   ("Chi può riceverli", [
-   "Fornitori tecnici che ci aiutano a far funzionare il sito e a comunicare con te, in qualità di responsabili o titolari autonomi: il servizio di hosting del sito, il fornitore della casella email, WhatsApp (Meta) se scegli quel canale.",
+   "Fornitori tecnici che ci aiutano a far funzionare il sito e a comunicare con te, in qualità di responsabili o titolari autonomi: il servizio di hosting del sito, il fornitore della casella email, WhatsApp (Meta) se scegli quel canale e, per il modulo «diagnóstico», Supabase (database), Vercel (hosting del servizio che riceve il modulo) e Resend (invio dell'avviso via email).",
    "Il sito è ospitato su GitHub Pages (GitHub, parte del gruppo Microsoft). Caratteri tipografici, elemento 3D e video sono serviti direttamente da questo sito: non contattano altri servizi esterni.",
    "Se prenoti una call lo fai su Cal.com, un servizio esterno che riceve i dati che inserisci (nome, email, risposte alle domande della prenotazione) e li passa a noi; la videochiamata si svolge su Google Meet e l'appuntamento è nel nostro Google Calendar. Il calendario incorporato in questa pagina si carica solo se lo accetti dal banner o lo apri tu.",
    "Alcuni di questi fornitori possono trattare dati fuori dall'Unione europea. In quel caso il trasferimento avviene con le garanzie previste dagli artt. 45 e 46 GDPR, come le decisioni di adeguatezza o le clausole contrattuali standard.",
@@ -38,7 +43,12 @@ PAGES = {
   ("Qué datos tratamos", [
    "<b>Datos de navegación.</b> Para que la web funcione, el proveedor de alojamiento registra datos técnicos como la dirección IP, la fecha y hora de la visita, la página solicitada y el tipo de navegador. No los utilizamos para identificarte.",
    "<b>Datos que nos envías.</b> Si contactas con nosotros por el formulario, por email, WhatsApp o teléfono, tratamos los datos que decides facilitarnos: nombre, empresa, email, número de empleados, teléfono y contenido del mensaje.",
-   "El formulario de contacto no guarda nada en la web: prepara un email que envías tú desde tu programa de correo. Los datos solo nos llegan cuando lo envías."]),
+   "El formulario de contacto de la página principal prepara un email que envías tú desde tu programa de correo: los datos solo nos llegan cuando lo envías."]),
+  ("Formulario «diagnóstico» y formularios en Facebook e Instagram", [
+   "<b>Formulario «diagnóstico».</b> En las páginas del diagnóstico gratuito, el formulario guarda lo que envías: nombre, teléfono o correo electrónico, tu papel en la empresa, el número de trabajadores, la página desde la que lo envías y la fecha en la que aceptas que te contactemos. Los datos se guardan en una base de datos alojada en la Unión Europea (Supabase), a través de un servicio alojado por Vercel. Los usamos para llamarte o escribirte sobre el diagnóstico y para saber, en conjunto, desde qué página llegan las solicitudes.",
+   "<b>Aviso por correo.</b> Cuando envías ese formulario, recibimos un aviso por correo electrónico con los datos de la solicitud. El aviso se envía con Resend, un proveedor que trata los datos en Estados Unidos; la transferencia se realiza con las garantías de los artículos 45 y 46 del RGPD.",
+   "<b>Recuento de visitas.</b> Esas páginas cuentan cuántas veces se abren y cuántas veces se empieza a rellenar el formulario. El recuento no usa cookies, no guarda nada en tu navegador y no conserva datos que te identifiquen: solo suma, por día y por página. Como en cualquier visita a una web, el servicio que lo recibe (alojado por Vercel) trata datos técnicos como la dirección IP para poder responder.",
+   "<b>Formularios dentro de Facebook o Instagram.</b> Si rellenas un formulario nuestro sin salir de Facebook o Instagram, lo haces en Meta: Meta recoge tus respuestas según su propia política de privacidad y nos las pasa. Nosotros las usamos para lo mismo: llamarte o escribirte sobre el diagnóstico."]),
   ("Para qué los usamos y con qué base legal", [
    "<b>Responder a tus solicitudes</b> y, si lo pides, preparar una propuesta: aplicación de medidas precontractuales a petición del interesado (art. 6.1.b RGPD).",
    "<b>Seguridad y funcionamiento de la web</b>: interés legítimo del responsable (art. 6.1.f RGPD).",
@@ -47,7 +57,7 @@ PAGES = {
   ("Cuánto tiempo los conservamos", [
    "Los datos de las solicitudes de contacto se conservan el tiempo necesario para gestionarlas. Si se inicia una relación contractual, mientras dure y durante los plazos que exigen las obligaciones legales. Los datos de navegación los conserva el proveedor de alojamiento según sus políticas."]),
   ("Quién puede recibirlos", [
-   "Proveedores técnicos que nos ayudan a mantener la web y a comunicarnos contigo, como encargados o responsables independientes: el servicio de alojamiento de la web, el proveedor del correo electrónico y WhatsApp (Meta) si eliges ese canal.",
+   "Proveedores técnicos que nos ayudan a mantener la web y a comunicarnos contigo, como encargados o responsables independientes: el servicio de alojamiento de la web, el proveedor del correo electrónico, WhatsApp (Meta) si eliges ese canal y, para el formulario «diagnóstico», Supabase (base de datos), Vercel (alojamiento del servicio que recibe el formulario) y Resend (envío del aviso por correo).",
    "La web está alojada en GitHub Pages (GitHub, del grupo Microsoft). Las tipografías, el elemento 3D y los vídeos se sirven desde esta misma web: no contactan con otros servicios externos.",
    "Si reservas una llamada, lo haces en Cal.com, un servicio externo que recibe los datos que introduces (nombre, email, respuestas a las preguntas de la reserva) y nos los pasa; la videollamada se hace en Google Meet y la cita queda en nuestro Google Calendar. El calendario incrustado en esta página solo se carga si lo aceptas en el aviso o lo abres tú.",
    "Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea. En ese caso, la transferencia se realiza con las garantías de los artículos 45 y 46 del RGPD, como las decisiones de adecuación o las cláusulas contractuales tipo.",
@@ -62,7 +72,12 @@ PAGES = {
   ("What data we process", [
    "<b>Browsing data.</b> To run the site, the hosting provider logs technical data such as IP address, date and time of the visit, the page requested and browser type. We do not use it to identify you.",
    "<b>Data you send us.</b> If you contact us through the form, by email, WhatsApp or phone, we process the data you choose to give us: name, company, email, number of employees, phone number and the content of your message.",
-   "The contact form stores nothing on the site: it prepares an email that you send from your own email app. The data reaches us only when you send it."]),
+   "The contact form on the main page prepares an email that you send from your own email app: the data reaches us only when you send it."]),
+  ("The \u201cdiagnóstico\u201d form and forms on Facebook and Instagram", [
+   "<b>The \u201cdiagnóstico\u201d form.</b> On the free assessment pages, which are in Spanish, the form stores what you send: name, phone or email, your role in the company, the number of workers, the page you send it from and the date on which you agree to be contacted. The data is stored in a database hosted in the European Union (Supabase), through a service hosted by Vercel. We use it to call or write to you about the assessment and to know, in aggregate, which page requests come from.",
+   "<b>Email alert.</b> When you send that form, we receive an email alert with the details of the request. The alert is sent with Resend, a provider that processes data in the United States; the transfer relies on the safeguards in Articles 45 and 46 GDPR.",
+   "<b>Visit count.</b> Those pages count how many times they are opened and how many times someone starts filling in the form. The count uses no cookies, stores nothing in your browser and keeps no data that identifies you: it only adds up, per day and per page. As with any visit to a website, the service that receives it (hosted by Vercel) processes technical data such as the IP address in order to respond.",
+   "<b>Forms inside Facebook or Instagram.</b> If you fill in one of our forms without leaving Facebook or Instagram, you do it on Meta: Meta collects your answers under its own privacy policy and passes them to us. We use them for the same purpose: to call or write to you about the assessment."]),
   ("Why we process it and on what legal basis", [
    "<b>Replying to your requests</b> and, if you ask, preparing a proposal: pre-contractual steps taken at your request (Art. 6(1)(b) GDPR).",
    "<b>Security and operation of the site</b>: the controller's legitimate interest (Art. 6(1)(f) GDPR).",
@@ -71,7 +86,7 @@ PAGES = {
   ("How long we keep it", [
    "Contact request data is kept for as long as needed to handle the request. If a contract follows, for its duration and for the periods required by law. Browsing data is kept by the hosting provider under its own policies."]),
   ("Who may receive it", [
-   "Technical providers that help us run the site and communicate with you, acting as processors or independent controllers: the site's hosting service, the email provider, and WhatsApp (Meta) if you choose that channel.",
+   "Technical providers that help us run the site and communicate with you, acting as processors or independent controllers: the site's hosting service, the email provider, WhatsApp (Meta) if you choose that channel and, for the \u201cdiagnóstico\u201d form, Supabase (database), Vercel (hosting of the service that receives the form) and Resend (sending the email alert).",
    "The site is hosted on GitHub Pages (GitHub, part of the Microsoft group). Typefaces, the 3D element and videos are served from this site itself: they contact no other external service.",
    "If you book a call you do it on Cal.com, an external service that receives the data you enter (name, email, answers to the booking questions) and passes it to us; the video call takes place on Google Meet and the appointment is in our Google Calendar. The calendar embedded in this page loads only if you accept it in the banner or open it yourself.",
    "Some of these providers may process data outside the European Union. In that case the transfer relies on the safeguards in Articles 45 and 46 GDPR, such as adequacy decisions or standard contractual clauses.",

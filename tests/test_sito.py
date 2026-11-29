@@ -163,5 +163,22 @@ for slug, (g, titolo) in GANCI.items():
     check('href="tel:+34610453471"' in h and '+34 610 453 471' in t and 'href="mailto:info@omosupport.com' in h and 'href="https://wa.me/34610453471' in h, f'{n}: mancano telefono, WhatsApp o email di OMO')
     check('<noscript>' in h, f'{n}: manca l\'alternativa senza JavaScript')
 
+PRIV = {'it': ALL['it/privacy'], 'es': ALL['es/privacidad'], 'en': ALL['en/privacy']}
+check('no guarda nada en la web' not in PRIV['es'], 'privacidad: resta «no guarda nada en la web»')
+for w in ('Supabase', 'Vercel', 'Resend', 'Estados Unidos', 'Meta', 'Cal.com', 'Facebook', 'Instagram'):
+    check(w in testo(PRIV['es']), f'privacidad: manca «{w}»')
+for l, parole in (('it', ('Supabase', 'Vercel', 'Resend', 'Stati Uniti', 'Facebook', 'Cal.com')), ('en', ('Supabase', 'Vercel', 'Resend', 'United States', 'Facebook', 'Cal.com'))):
+    for w in parole:
+        check(w in testo(PRIV[l]), f'{l}/privacy: manca «{w}»')
+DATA_NUOVA = {'it': 'Ultimo aggiornamento: 29 novembre 2026', 'es': 'Última actualización: 29 de noviembre de 2026', 'en': 'Last updated: 29 November 2026'}
+for name, h in ALL.items():
+    if '/' in name:
+        l = name[:2]
+        check(DATA_NUOVA[l] in h, f'{name}: la data non è quella nuova')
+        check('22 ottobre' not in h and '22 de octubre' not in h and '22 October' not in h, f'{name}: resta la data vecchia')
+        # frasi che non si possono sostenere (regole di Ele)
+        for bad in ('conforme al RGPD', 'conforme al GDPR', 'GDPR compliant', 'compliant with the GDPR', 'no salen de la UE', 'non escono dall\'UE', 'never leave the EU', 'Resend (UE)', 'Resend (EU)'):
+            check(bad not in h, f'{name}: frase non ammessa «{bad}»')
+
 print('\n'.join(fail) if fail else 'OK: tutti i controlli passati')
 sys.exit(1 if fail else 0)
