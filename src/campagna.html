@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="{{csp}}">
+<title>{{titolo_testo}} | OMO Agency</title>
+<meta name="description" content="{{descrizione}}">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1C2226">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="/assets/omo-logo.png">
+<link rel="preload" href="/assets/fonts/BigShouldersDisplay-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Figtree-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>{{fontcss}}
+/* Pagine della campagna Meta: stesso disegno delle immagini degli annunci (antracite, carta, giallo solo su parola chiave e tasto). */
+:root{
+  --antracite:#1C2226; --giallo:#F2B705; --giallo-su:#FFC830; --carta:#F4F1EA; --grigio:#AEB7BC;
+  --riga:rgba(244,241,234,.16); --bordo:#8B959B; --aviso:#F5A08F;
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --text:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --s1:8px; --s2:12px; --s3:16px; --s4:24px; --s5:32px; --s6:48px; --s7:72px;
+  --margine:clamp(20px,5.4vw,64px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0; background-color:var(--antracite); color:var(--carta);
+  font:500 18px/1.5 var(--text); -webkit-font-smoothing:antialiased;
+  /* montanti: le linee verticali di un ponteggio, appena visibili, come nelle immagini */
+  background-image:repeating-linear-gradient(90deg,rgba(244,241,234,.035) 0 2px,transparent 2px clamp(110px,16.6vw,200px));
+  background-position:calc(var(--margine) - 2px) 0;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+p,h1,h2,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:4px}
+b,strong{font-weight:700}
+:focus-visible{outline:3px solid var(--carta);outline-offset:3px;border-radius:6px}
+[hidden]{display:none !important}
+
+.pagina,.pie{max-width:1240px;margin-inline:auto;padding-inline:var(--margine)}
+.pagina{padding-top:var(--s4)}
+.filtro{
+  border-top:2px solid var(--riga); padding-top:var(--s3);
+  font-weight:700; font-size:13px; line-height:1.35; letter-spacing:.11em; text-transform:uppercase; color:var(--grigio); text-wrap:balance;
+}
+h1{
+  margin-top:var(--s4);
+  font:900 clamp(44px,13.2vw,64px)/1.05 var(--display); letter-spacing:.005em; text-transform:uppercase; text-wrap:balance;
+  overflow-wrap:break-word; /* se il carattere del sito non è ancora arrivato, quello di riserva è più largo: mai scorrimento laterale */
+}
+h1 b{font-weight:900;color:var(--giallo)}
+/* in maiuscolo il «¿» scende sotto la riga e tocca quella dopo: lo si alza */
+h1 .alza{position:relative;top:-.17em}
+.problema{margin-top:var(--s4);max-width:34em;font-size:19px;line-height:1.45}
+.problema p + p{margin-top:var(--s2)}
+.prova{margin-top:var(--s4);font-size:16px;line-height:1.4;color:var(--grigio)}
+.prova b{display:block;color:var(--carta)}
+
+.accion{margin-top:var(--s5);padding-top:var(--s5);border-top:2px solid var(--riga)}
+.oferta{font:700 21px/1.32 var(--text);text-wrap:pretty}
+.campo,.grupo,.consenso{margin-top:var(--s4)}
+.campo label,.grupo legend{display:block;padding:0;margin-bottom:var(--s1);font-weight:700;font-size:16px;line-height:1.35}
+.campo input{
+  display:block; width:100%; min-height:52px; padding:12px 14px; border:0; border-radius:6px;
+  background:var(--carta); color:var(--antracite); font:500 18px/1.3 var(--text);
+}
+.campo input[aria-invalid="true"]{box-shadow:0 0 0 3px var(--aviso)}
+.ayuda{margin-top:var(--s4);font-size:16px;line-height:1.4;color:var(--grigio)}
+.ayuda + .campo{margin-top:var(--s2)}
+.error{margin-top:var(--s1);font-weight:700;font-size:16px;line-height:1.35;color:var(--aviso)}
+.error:empty{display:none}
+.grupo{border:0;padding:0;margin-inline:0;min-width:0}
+.opciones{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.opcion{position:relative}
+.opcion input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opcion label{
+  display:flex; align-items:center; gap:10px; min-height:48px; padding:9px 16px 9px 12px;
+  border:2px solid var(--bordo); border-radius:6px; font-weight:600; font-size:16.5px; line-height:1.25;
+}
+.opcion label::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--bordo)}
+.opcion input:checked + label{background:var(--carta);border-color:var(--carta);color:var(--antracite)}
+.opcion input:checked + label::before{border-color:var(--antracite);background:radial-gradient(circle,var(--antracite) 0 4.5px,transparent 5.5px)}
+.opcion input:focus-visible + label{outline:3px solid var(--carta);outline-offset:3px}
+.consenso{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:var(--s2);align-items:start}
+.consenso input{
+  -webkit-appearance:none; appearance:none; display:grid; place-content:center; width:28px; height:28px; margin:0;
+  border:2px solid var(--bordo); border-radius:6px; background:transparent; cursor:pointer;
+}
+.consenso input::before{content:"";width:16px;height:16px;background:var(--antracite);clip-path:polygon(12% 52%,0 66%,38% 100%,100% 22%,86% 9%,36% 72%);transform:scale(0)}
+.consenso input:checked{background:var(--carta);border-color:var(--carta)}
+.consenso input:checked::before{transform:scale(1)}
+.consenso input[aria-invalid="true"]{border-color:var(--aviso)}
+.consenso label{font-size:16px;line-height:1.45;cursor:pointer}
+.consenso .error,.consenso .leer{grid-column:2}
+.leer{margin-top:var(--s1);font-size:16px;color:var(--grigio)}
+.leer a{display:inline-block;padding-block:6px}
+.trampa{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.tasto{
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:58px; margin-top:var(--s5); padding:14px 24px;
+  border:0; border-radius:6px; background:var(--giallo); color:var(--antracite);
+  font:700 19px/1.2 var(--text); text-align:center; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.tasto:hover{background:var(--giallo-su)}
+.tasto:active{transform:translateY(1px)}
+.tasto[disabled]{background:var(--giallo);opacity:.6;cursor:progress;transform:none}
+.despues{margin-top:var(--s3);font-size:16px;line-height:1.45;color:var(--grigio)}
+
+.fallo{margin-top:var(--s5);padding:2px 0 2px var(--s3);border-left:4px solid var(--aviso)}
+.fallo:not([hidden]) + .tasto{margin-top:var(--s4)}
+.fallo:focus{outline:none}
+.falloT{font-weight:700;font-size:18px;line-height:1.35}
+.contactos{margin-top:var(--s1)}
+.contactos a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:19px}
+.fallo .ayuda{margin-top:var(--s1)}
+.fallo .ayuda:empty{display:none}
+
+.gracias:focus{outline:none}
+.gracias h2{font:900 clamp(60px,18vw,104px)/1 var(--display);letter-spacing:.005em;text-transform:uppercase}
+.gracias .lead{margin-top:var(--s3);font:700 21px/1.32 var(--text)}
+.gracias .lead + p{margin-top:var(--s2);color:var(--grigio)}
+.gracias .tasto{margin-top:var(--s4)}
+
+.nota{margin-top:var(--s6);max-width:34em;font-size:16px;line-height:1.5;color:var(--grigio)}
+.pie{margin-top:var(--s5);padding-bottom:var(--s5)}
+.firma{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);padding-top:var(--s3);border-top:2px solid var(--riga)}
+.marca{display:flex;align-items:center;gap:var(--s2);font-weight:700;font-size:17px}
+.logo{flex:none;width:46px;height:39px;background:url(/assets/omo-logo.png) no-repeat;background-size:75px 75px;background-position:-15px -21px;mix-blend-mode:screen}
+.enlaces{display:flex;flex-wrap:wrap;gap:0 var(--s4);font-size:16px;font-weight:600}
+.enlaces a{display:inline-flex;align-items:center;min-height:44px}
+.razon{margin-top:var(--s1);font-size:14px;color:var(--grigio)}
+
+@media (min-width:900px){
+  .pagina{
+    display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); column-gap:clamp(48px,6.5vw,104px);
+    grid-template-areas:"filtro filtro" "intro accion" "nota accion"; grid-template-rows:auto auto 1fr; padding-top:var(--s6);
+  }
+  .filtro{grid-area:filtro;font-size:14px}
+  .intro{grid-area:intro}
+  .accion{grid-area:accion;margin-top:var(--s5);padding-top:0;border-top:0}
+  .nota{grid-area:nota;align-self:end;margin-top:var(--s6)}
+  h1{margin-top:var(--s5);font-size:clamp(64px,6.9vw,96px);line-height:1.04}
+  .problema{margin-top:var(--s5);font-size:21px}
+  .prova{margin-top:var(--s5);font-size:17px}
+  .prova b{display:inline}
+  .oferta{font-size:23px}
+  .pie{margin-top:var(--s7)}
+}
+@media (prefers-reduced-motion:reduce){.tasto:active{transform:none}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <p class="filtro">{{filtro}}</p>
+
+  <div class="intro">
+    <h1>{{titolo_html}}</h1>
+    <div class="problema">
+{{righe_html}}
+    </div>
+    <p class="prova">{{prova_testo}} <b>{{prova_clienti}}</b></p>
+  </div>
+
+  <div class="accion">
+    <form id="dx" method="post" novalidate aria-labelledby="oferta" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}">
+      <h2 class="oferta" id="oferta">{{oferta}}</h2>
+
+      <div class="campo">
+        <label for="f-nome">{{l_nombre}}</label>
+        <input type="text" id="f-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" required aria-describedby="e-nome">
+        <p class="error" id="e-nome"></p>
+      </div>
+
+      <p class="ayuda" id="a-contacto">{{l_contacto_ayuda}}</p>
+      <div class="campo">
+        <label for="f-telefono">{{l_telefono}}</label>
+        <input type="tel" id="f-telefono" name="telefono" autocomplete="tel" inputmode="tel" maxlength="25" aria-describedby="a-contacto e-telefono">
+        <p class="error" id="e-telefono"></p>
+      </div>
+      <div class="campo">
+        <label for="f-email">{{l_email}}</label>
+        <input type="email" id="f-email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" aria-describedby="a-contacto e-email">
+        <p class="error" id="e-email"></p>
+      </div>
+
+      <fieldset class="grupo" id="g-ruolo" role="radiogroup" aria-labelledby="l-ruolo" aria-required="true" aria-describedby="e-ruolo">
+        <legend id="l-ruolo">{{l_papel}}</legend>
+        <div class="opciones">
+{{ruoli_html}}
+        </div>
+        <p class="error" id="e-ruolo"></p>
+      </fieldset>
+
+      <fieldset class="grupo" id="g-lavoratori" role="radiogroup" aria-labelledby="l-lavoratori" aria-required="true" aria-describedby="e-lavoratori">
+        <legend id="l-lavoratori">{{l_trabajadores}}</legend>
+        <div class="opciones">
+{{lavoratori_html}}
+        </div>
+        <p class="error" id="e-lavoratori"></p>
+      </fieldset>
+
+      <div class="trampa" aria-hidden="true">
+        <label for="f-sito">{{l_trampa}}</label>
+        <input type="text" id="f-sito" name="sito" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="consenso">
+        <input type="checkbox" id="f-consenso" name="consenso" required aria-describedby="e-consenso">
+        <label for="f-consenso">{{l_consenso}}</label>
+        <p class="leer"><a href="{{privacidad}}">{{l_privacidad}}</a></p>
+        <p class="error" id="e-consenso"></p>
+      </div>
+
+      <div class="fallo" id="fallo" tabindex="-1" hidden>
+        <p class="falloT">{{fallo_titulo}}</p>
+        <ul class="contactos">
+          <li><a href="tel:{{tel_href}}">{{tel}}</a></li>
+          <li><a href="{{wa_href}}">WhatsApp</a></li>
+          <li><a href="{{mail_href}}">{{email}}</a></li>
+        </ul>
+        <p class="ayuda" id="falloPista"></p>
+        <p class="ayuda">{{fallo_sigue}}</p>
+      </div>
+      <button class="tasto" type="submit">{{boton}}</button>
+      <p class="despues">{{despues}}</p>
+
+      <noscript>
+        <div class="fallo">
+          <p class="falloT">{{sinjs}}</p>
+          <ul class="contactos">
+            <li><a href="tel:{{tel_href}}">{{tel}}</a></li>
+            <li><a href="{{wa_href}}">WhatsApp</a></li>
+            <li><a href="{{mail_href}}">{{email}}</a></li>
+          </ul>
+        </div>
+      </noscript>
+    </form>
+
+    <div class="gracias" id="gracias" tabindex="-1" hidden>
+      <h2>{{gracias_titulo}}</h2>
+      <p class="lead">{{gracias_texto}}</p>
+      <p>{{gracias_reserva}}</p>
+      <a class="tasto" href="{{cal_href}}">{{gracias_boton}}</a>
+      <p class="despues">{{gracias_nota}}</p>
+    </div>
+  </div>
+
+  <p class="nota">{{nota_puntal}}</p>
+</main>
+
+<footer class="pie">
+  <div class="firma">
+    <div class="marca"><span class="logo" aria-hidden="true"></span>OMO Agency</div>
+    <p class="enlaces"><a href="/es/">{{l_quienes}}</a> <a href="{{privacidad}}">{{l_privacidad}}</a></p>
+  </div>
+  <p class="razon">{{razon}}</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var d = document, f = d.getElementById('dx');
+  if (!f) return;
+  d.documentElement.classList.add('js');
+  var api = f.getAttribute('data-api'), gancio = f.getAttribute('data-gancio');
+  var T = JSON.parse(f.getAttribute('data-textos'));
+  var tasto = f.querySelector('button[type=submit]');
+  var fallo = d.getElementById('fallo'), pista = d.getElementById('falloPista'), gracias = d.getElementById('gracias');
+  var el = function (id) { return d.getElementById(id); };
+
+  function manda(ruta, datos, opciones) {
+    var o = { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) };
+    for (var k in opciones) o[k] = opciones[k];
+    return fetch(api + ruta, o);
+  }
+
+  /* contatore senza cookie e senza dati personali: solo gancio ed evento */
+  function evento(nombre) {
+    try { manda('/api/campagna/evento', { gancio: gancio, evento: nombre }, { keepalive: true }).catch(function () {}); } catch (e) {}
+  }
+  evento('visita');
+  var iniciado = false;
+  function alTocar(e) {
+    var t = e.target;
+    if (iniciado || !t || t.tagName !== 'INPUT' || t.name === 'sito') return;
+    iniciado = true;
+    evento('modulo_iniziato');
+  }
+  ['focusin', 'input', 'change'].forEach(function (n) { f.addEventListener(n, alTocar); });
+
+  function elegido(nombre) {
+    var c = f.querySelector('input[name="' + nombre + '"]:checked');
+    return c ? c.value : '';
+  }
+  function marca(campos, idError, texto) {
+    el(idError).textContent = texto || '';
+    campos.forEach(function (c) { if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); });
+  }
+
+  function valida() {
+    var nome = el('f-nome'), tel = el('f-telefono'), email = el('f-email'), cons = el('f-consenso');
+    var v = { nome: nome.value.trim(), telefono: tel.value.trim(), email: email.value.trim(), ruolo: elegido('ruolo'), lavoratori: elegido('lavoratori') };
+    var primero = null;
+    function error(campos, idError, texto, foco) {
+      marca(campos, idError, texto);
+      if (texto && !primero) primero = foco || campos[0];
+    }
+    error([nome], 'e-nome', v.nome.length < 2 ? T.nombre : (/https?:|www\.|\/\//i.test(v.nome) ? T.nombreEnlace : ''));
+    var cifras = v.telefono.replace(/\D/g, '').length;
+    var telMal = v.telefono && (cifras < 9 || cifras > 15 || !/^[+\d\s().\-]+$/.test(v.telefono));
+    var mailMal = v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email);
+    if (!v.telefono && !v.email) {
+      marca([email], 'e-email', '');
+      error([tel, email], 'e-telefono', T.contacto);
+    } else {
+      error([tel], 'e-telefono', telMal ? T.telefono : '');
+      error([email], 'e-email', mailMal ? T.email : '');
+    }
+    error([el('g-ruolo')], 'e-ruolo', v.ruolo ? '' : T.papel, f.querySelector('input[name="ruolo"]'));
+    error([el('g-lavoratori')], 'e-lavoratori', v.lavoratori ? '' : T.trabajadores, f.querySelector('input[name="lavoratori"]'));
+    error([cons], 'e-consenso', cons.checked ? '' : T.consentimiento);
+    if (primero) { primero.focus(); return null; }
+    var datos = { nome: v.nome };
+    if (v.email) datos.email = v.email;
+    if (v.telefono) datos.telefono = v.telefono;
+    datos.ruolo = v.ruolo; datos.lavoratori = v.lavoratori; datos.gancio = gancio;
+    datos.origine = 'pagina'; datos.lingua = 'es'; datos.consenso = true;
+    var sito = el('f-sito').value;
+    if (sito) datos.sito = sito;
+    return datos;
+  }
+
+  var enviando = false, hecho = false;
+  function termina() {
+    enviando = false;
+    f.removeAttribute('aria-busy');
+    if (!hecho) { tasto.disabled = false; tasto.textContent = T.boton; }
+  }
+  function bien() {
+    hecho = true;
+    termina();
+    f.hidden = true;
+    gracias.hidden = false;
+    gracias.focus();
+  }
+  function mal(estado) {
+    termina();
+    pista.textContent = estado === 400 ? T.p400 : (estado === 429 ? T.p429 : '');
+    fallo.hidden = false;
+    fallo.focus();
+  }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (enviando || hecho) return; /* doppio tocco: un solo invio */
+    var datos = valida();
+    if (!datos) return;
+    enviando = true;
+    tasto.disabled = true;
+    tasto.textContent = T.enviando;
+    f.setAttribute('aria-busy', 'true');
+    fallo.hidden = true;
+    var corte = window.AbortController ? new AbortController() : null;
+    var reloj = setTimeout(function () { if (corte) corte.abort(); }, 15000);
+    var envio;
+    try { envio = manda('/api/campagna', datos, corte ? { signal: corte.signal } : {}); } catch (err) { envio = Promise.reject(err); }
+    envio.then(function (r) {
+      if (!r.ok) throw { estado: r.status };
+      return r.json().catch(function () { return { ok: true }; });
+    }).then(function (j) {
+      clearTimeout(reloj);
+      if (j && j.ok === false) mal(0); else bien();
+    }).catch(function (err) {
+      clearTimeout(reloj);
+      mal(err && err.estado);
+    });
+  });
+})();
+</script>
+</body>
+</html>

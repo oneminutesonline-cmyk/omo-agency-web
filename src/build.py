@@ -5,6 +5,7 @@ from legal import PAGES, UPD
 import more
 import agenti
 import launcher
+from campagna import build_campagna
 from more import BOOK_URL, BOOK_EMBED, CONSENT_VERSION, MOCK, VIDEO_LANGS, CALC_COST, CALC_FEE, LOCALE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -227,6 +228,7 @@ if __name__ == '__main__':
         for k in ('privacy', 'cookie', 'legal'):
             build_legal(l, k)
     build_root()
+    build_campagna(OUT)  # pagine della campagna Meta Spagna: /es/diagnostico/<gancio>/
     open(f"{OUT}/.nojekyll", 'w').write('')
     open(f"{OUT}/CNAME", 'w').write('1minutesonline.agency')
     n = sum(len(f) for _, _, f in os.walk(OUT))
