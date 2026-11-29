@@ -61,6 +61,7 @@ FINE = """<script>(function(){%s
       fuoco: document.activeElement && document.activeElement.id,
       valori: {nome: document.getElementById('f-nome').value, telefono: document.getElementById('f-telefono').value, consenso: document.getElementById('f-consenso').checked},
       pista: (document.getElementById('falloPista') || {}).textContent || '',
+      stato: (document.getElementById('estado') || {}).textContent || '',
       largo: document.documentElement.scrollWidth > window.innerWidth
     };
     var p = document.createElement('pre'); p.id = '__esito'; p.hidden = true; p.textContent = JSON.stringify(r); document.body.appendChild(p);
@@ -130,9 +131,12 @@ def cornice(base, gancio, prova, modo, largo, alto, extra=''):
 
 def esito(browser, base, gancio, prova, modo='200', largo=375, extra=''):
     """Apre la pagina in una cornice larga `largo`: restituisce {'esito': …, 'js': …, 'alto': …}, o None se non risponde."""
-    dom = chrome(browser, ['--dump-dom', '--window-size=1300,900'], cornice(base, gancio, prova, modo, largo, 900, extra))
-    m = re.search(r'<pre id="__esito_cornice"[^>]*>(.*?)</pre>', dom, re.S)
-    return json.loads(unescape(m.group(1))) if m else None
+    for _ in range(3):  # con più Chrome aperti insieme ogni tanto uno non risponde: si riprova
+        dom = chrome(browser, ['--dump-dom', '--window-size=1300,900'], cornice(base, gancio, prova, modo, largo, 900, extra))
+        m = re.search(r'<pre id="__esito_cornice"[^>]*>(.*?)</pre>', dom, re.S)
+        if m:
+            return json.loads(unescape(m.group(1)))
+    return None
 
 
 def prove(browser, base):
@@ -170,6 +174,7 @@ def prove(browser, base):
     check(r['errori'] == ['e-nome', 'e-telefono', 'e-ruolo', 'e-lavoratori', 'e-consenso'], f'modulo vuoto: errori {r["errori"]}')
     check(r['fuoco'] == 'f-nome' and 'f-nome' in r['nonValidi'], f'modulo vuoto: il fuoco va al primo campo sbagliato ({r["fuoco"]})')
     check(r['modulo'] and not r['grazie'] and not r['tasto']['spento'], 'modulo vuoto: resta il modulo, tasto attivo')
+    check(r['stato'] == 'Revisa los campos marcados.', f'modulo vuoto: chi usa un lettore di schermo deve sentire che ci sono errori ({r["stato"]!r})')
 
     r = R[('g1', 'campo', '200')]
     check(not lead(r) and 'e-telefono' in r['errori'] and 'e-email' in r['errori'] and 'e-nome' not in r['errori'], f'telefono corto ed email sbagliata: errori {r["errori"]}')
@@ -193,6 +198,7 @@ def prove(browser, base):
     r = R[('g1', 'invia', 'attesa')]
     check(len(lead(r)) == 1 and r['tasto'] == {'spento': True, 'testo': 'Enviando…'}, f'invio in corso: tasto {r["tasto"]}, contatti {len(lead(r))}')
     check(r['modulo'] and not r['grazie'] and not r['fallito'], 'invio in corso: resta il modulo')
+    check(r['stato'] == 'Enviando…', f'invio in corso: lo stato va annunciato ({r["stato"]!r})')
 
     for modo in ('rete', '400', '429', '500'):
         r = R[('g1', 'invia', modo)]

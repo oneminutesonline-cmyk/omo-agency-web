@@ -36,6 +36,8 @@ body{
 p,h1,h2,ul{margin:0}
 ul{padding:0;list-style:none}
 a{color:inherit;text-decoration-thickness:2px;text-underline-offset:4px}
+@media (hover:hover){a:hover{text-decoration-thickness:3px}}
+.oculto{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 b,strong{font-weight:700}
 :focus-visible{outline:3px solid var(--carta);outline-offset:3px;border-radius:6px}
 [hidden]{display:none !important}
@@ -75,7 +77,7 @@ h1 .alza{position:relative;top:-.17em}
 .grupo{border:0;padding:0;margin-inline:0;min-width:0}
 .opciones{display:flex;flex-wrap:wrap;gap:var(--s1)}
 .opcion{position:relative}
-.opcion input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opcion input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .opcion label{
   display:flex; align-items:center; gap:10px; min-height:48px; padding:9px 16px 9px 12px;
   border:2px solid var(--bordo); border-radius:6px; font-weight:600; font-size:16.5px; line-height:1.25;
@@ -84,40 +86,42 @@ h1 .alza{position:relative;top:-.17em}
 .opcion input:checked + label{background:var(--carta);border-color:var(--carta);color:var(--antracite)}
 .opcion input:checked + label::before{border-color:var(--antracite);background:radial-gradient(circle,var(--antracite) 0 4.5px,transparent 5.5px)}
 .opcion input:focus-visible + label{outline:3px solid var(--carta);outline-offset:3px}
-.consenso{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:var(--s2);align-items:start}
+@media (hover:hover){.opcion input:not(:checked):hover + label{border-color:var(--carta)}}
+.consenso{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start}
 .consenso input{
   -webkit-appearance:none; appearance:none; display:grid; place-content:center; width:28px; height:28px; margin:0;
   border:2px solid var(--bordo); border-radius:6px; background:transparent; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
+@media (hover:hover){.consenso input:not(:checked):hover{border-color:var(--carta)}}
 .consenso input::before{content:"";width:16px;height:16px;background:var(--antracite);clip-path:polygon(12% 52%,0 66%,38% 100%,100% 22%,86% 9%,36% 72%);transform:scale(0)}
 .consenso input:checked{background:var(--carta);border-color:var(--carta)}
 .consenso input:checked::before{transform:scale(1)}
 .consenso input[aria-invalid="true"]{border-color:var(--aviso)}
-.consenso label{font-size:16px;line-height:1.45;cursor:pointer}
-.consenso .error,.consenso .leer{grid-column:2}
+.consenso label{padding-left:var(--s2);font-size:16px;line-height:1.45;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.consenso .error,.consenso .leer{grid-column:2;padding-left:var(--s2)}
 .leer{margin-top:var(--s1);font-size:16px;color:var(--grigio)}
 .leer a{display:inline-block;padding-block:6px}
 .trampa{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 .tasto{
   display:flex; align-items:center; justify-content:center; width:100%; min-height:58px; margin-top:var(--s5); padding:14px 24px;
   border:0; border-radius:6px; background:var(--giallo); color:var(--antracite);
-  font:700 19px/1.2 var(--text); text-align:center; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  font:700 19px/1.2 var(--text); text-align:center; text-decoration:none; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
-.tasto:hover{background:var(--giallo-su)}
+@media (hover:hover){.tasto:hover{background:var(--giallo-su)}}
 .tasto:active{transform:translateY(1px)}
 .tasto[disabled]{background:var(--giallo);opacity:.6;cursor:progress;transform:none}
 .despues{margin-top:var(--s3);font-size:16px;line-height:1.45;color:var(--grigio)}
 
 .fallo{margin-top:var(--s5);padding:2px 0 2px var(--s3);border-left:4px solid var(--aviso)}
 .fallo:not([hidden]) + .tasto{margin-top:var(--s4)}
-.fallo:focus{outline:none}
 .falloT{font-weight:700;font-size:18px;line-height:1.35}
 .contactos{margin-top:var(--s1)}
-.contactos a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:19px}
+.contactos a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:19px;white-space:nowrap}
 .fallo .ayuda{margin-top:var(--s1)}
 .fallo .ayuda:empty{display:none}
 
-.gracias:focus{outline:none}
 .gracias h2{font:900 clamp(60px,18vw,104px)/1 var(--display);letter-spacing:.005em;text-transform:uppercase}
 .gracias .lead{margin-top:var(--s3);font:700 21px/1.32 var(--text)}
 .gracias .lead + p{margin-top:var(--s2);color:var(--grigio)}
@@ -160,7 +164,7 @@ h1 .alza{position:relative;top:-.17em}
     <div class="problema">
 {{righe_html}}
     </div>
-    <p class="prova">{{prova_testo}} <b>{{prova_clienti}}</b></p>
+    <p class="prova">{{prova_testo}} <b translate="no">{{prova_clienti}}</b></p>
   </div>
 
   <div class="accion">
@@ -224,6 +228,7 @@ h1 .alza{position:relative;top:-.17em}
         <p class="ayuda">{{fallo_sigue}}</p>
       </div>
       <button class="tasto" type="submit">{{boton}}</button>
+      <p class="oculto" id="estado" role="status" aria-live="polite"></p>
       <p class="despues">{{despues}}</p>
 
       <noscript>
@@ -252,7 +257,7 @@ h1 .alza{position:relative;top:-.17em}
 
 <footer class="pie">
   <div class="firma">
-    <div class="marca"><span class="logo" aria-hidden="true"></span>OMO Agency</div>
+    <div class="marca" translate="no"><span class="logo" aria-hidden="true"></span>OMO Agency</div>
     <p class="enlaces"><a href="/es/">{{l_quienes}}</a> <a href="{{privacidad}}">{{l_privacidad}}</a></p>
   </div>
   <p class="razon">{{razon}}</p>
@@ -267,7 +272,7 @@ h1 .alza{position:relative;top:-.17em}
   var api = f.getAttribute('data-api'), gancio = f.getAttribute('data-gancio');
   var T = JSON.parse(f.getAttribute('data-textos'));
   var tasto = f.querySelector('button[type=submit]');
-  var fallo = d.getElementById('fallo'), pista = d.getElementById('falloPista'), gracias = d.getElementById('gracias');
+  var fallo = d.getElementById('fallo'), pista = d.getElementById('falloPista'), gracias = d.getElementById('gracias'), estado = d.getElementById('estado');
   var el = function (id) { return d.getElementById(id); };
 
   function manda(ruta, datos, opciones) {
@@ -321,7 +326,7 @@ h1 .alza{position:relative;top:-.17em}
     error([el('g-ruolo')], 'e-ruolo', v.ruolo ? '' : T.papel, f.querySelector('input[name="ruolo"]'));
     error([el('g-lavoratori')], 'e-lavoratori', v.lavoratori ? '' : T.trabajadores, f.querySelector('input[name="lavoratori"]'));
     error([cons], 'e-consenso', cons.checked ? '' : T.consentimiento);
-    if (primero) { primero.focus(); return null; }
+    if (primero) { estado.textContent = T.revisa; primero.focus(); return null; }
     var datos = { nome: v.nome };
     if (v.email) datos.email = v.email;
     if (v.telefono) datos.telefono = v.telefono;
@@ -335,6 +340,7 @@ h1 .alza{position:relative;top:-.17em}
   var enviando = false, hecho = false;
   function termina() {
     enviando = false;
+    estado.textContent = '';
     f.removeAttribute('aria-busy');
     if (!hecho) { tasto.disabled = false; tasto.textContent = T.boton; }
   }
@@ -360,6 +366,7 @@ h1 .alza{position:relative;top:-.17em}
     enviando = true;
     tasto.disabled = true;
     tasto.textContent = T.enviando;
+    estado.textContent = T.enviando;
     f.setAttribute('aria-busy', 'true');
     fallo.hidden = true;
     var corte = window.AbortController ? new AbortController() : null;

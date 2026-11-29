@@ -162,6 +162,12 @@ for slug, (g, titolo) in GANCI.items():
     check(re.search(r'id="fallo"[^>]*\shidden', h) and 'No hemos podido enviarlo. Llámanos o escríbenos:' in t, f'{n}: avviso di invio non riuscito mancante')
     check('href="tel:+34610453471"' in h and '+34 610 453 471' in t and 'href="mailto:info@omosupport.com' in h and 'href="https://wa.me/34610453471' in h, f'{n}: mancano telefono, WhatsApp o email di OMO')
     check('<noscript>' in h, f'{n}: manca l\'alternativa senza JavaScript')
+    # accessibilità e tocco (revisione web-design-guidelines)
+    check(re.search(r'<p\b[^>]*id="estado"[^>]*role="status"[^>]*aria-live="polite"', h), f'{n}: manca la riga di stato per i lettori di schermo')
+    check('touch-action:manipulation' in h, f'{n}: manca touch-action sui comandi')
+    check('outline:none' not in h and 'outline:0' not in h, f'{n}: non si toglie mai il contorno del fuoco')
+    check('<div class="marca" translate="no">' in h and '<b translate="no">Ediliziacrobatica · Alsina</b>' in h, f'{n}: i nomi propri non vanno tradotti dal browser')
+    check('15\xa0minutos' in unescape(h) and '10\xa0a\xa0100' in unescape(h), f'{n}: le cifre non devono andare a capo staccate dalla loro parola')
 
 PRIV = {'it': ALL['it/privacy'], 'es': ALL['es/privacidad'], 'en': ALL['en/privacy']}
 check('no guarda nada en la web' not in PRIV['es'], 'privacidad: resta «no guarda nada en la web»')

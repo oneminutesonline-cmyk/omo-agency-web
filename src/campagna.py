@@ -81,6 +81,7 @@ TESTI = {
 MESSAGGI = {
     "boton": TESTI["boton"],
     "enviando": "Enviando…",
+    "revisa": "Revisa los campos marcados.",
     "nombre": "Escribe tu nombre.",
     "nombreEnlace": "Escribe solo tu nombre, sin enlaces.",
     "contacto": "Déjanos un teléfono o un correo para poder llamarte o escribirte.",
@@ -92,6 +93,13 @@ MESSAGGI = {
     "p400": "Revisa los datos del formulario y vuelve a intentarlo.",
     "p429": "Se han hecho demasiados envíos seguidos. Espera un minuto y vuelve a intentarlo.",
 }
+
+
+def unito(testo):
+    """Spazi che non vanno a capo: una cifra non resta mai sola in fondo alla riga, i nomi propri non si spezzano."""
+    for a in ("15 minutos", "10 a 100", "9 cifras", "OMO Agency", "CM Digital S.R.L.S."):
+        testo = testo.replace(a, a.replace(" ", "\u00a0"))
+    return testo
 
 
 def titolo_html(titolo, parola):
@@ -126,18 +134,18 @@ def csp(pagina):
 
 def pagina(modello, fontcss, gancio, titolo, parola, righe):
     richiesta = "Hola, quiero el diagnóstico gratuito de 15 minutos. (Ref. %s)" % gancio
-    v = {k: html.escape(t) for k, t in TESTI.items()}
+    v = {k: html.escape(unito(t)) for k, t in TESTI.items()}
     v.update({
         "fontcss": fontcss,
         "gancio": gancio,
         "api": API,
         "titolo_testo": html.escape(titolo),
         "titolo_html": titolo_html(titolo, parola),
-        "descrizione": html.escape(TESTI["filtro"] + ". " + TESTI["oferta"]),
-        "righe_html": "\n".join("      <p>%s</p>" % html.escape(r) for r in righe),
+        "descrizione": html.escape(unito(TESTI["filtro"] + ". " + TESTI["oferta"])),
+        "righe_html": "\n".join("      <p>%s</p>" % html.escape(unito(r)) for r in righe),
         "ruoli_html": scelte_html("ruolo", "f-ruolo", RUOLI),
         "lavoratori_html": scelte_html("lavoratori", "f-lav", LAVORATORI),
-        "textos_json": html.escape(json.dumps(MESSAGGI, ensure_ascii=False), quote=True),
+        "textos_json": html.escape(json.dumps({k: unito(t) for k, t in MESSAGGI.items()}, ensure_ascii=False), quote=True),
         "privacidad": "/es/" + SLUGS["es"]["privacy"],
         "cal_href": html.escape(CAL % gancio),
         "tel": PHONE, "tel_href": PHONE_TEL, "email": EMAIL,
