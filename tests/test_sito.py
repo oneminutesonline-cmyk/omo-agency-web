@@ -236,15 +236,21 @@ for w in ('Supabase', 'Vercel', 'Resend', 'Estados Unidos', 'Meta', 'Cal.com', '
 for l, parole in (('it', ('Supabase', 'Vercel', 'Resend', 'Stati Uniti', 'Facebook', 'Cal.com')), ('en', ('Supabase', 'Vercel', 'Resend', 'United States', 'Facebook', 'Cal.com'))):
     for w in parole:
         check(w in testo(PRIV[l]), f'{l}/privacy: manca «{w}»')
+# variante del 30/11: le risposte del test si salvano senza dati che identificano; se si lascia il contatto, lo accompagnano
+for l, parole in (('es', ('Respuestas del test', 'sin ningún dato que te identifique', 'esas respuestas lo acompañan')),
+                  ('it', ('Risposte del test', 'senza alcun dato che ti identifichi', 'quelle risposte lo accompagnano')),
+                  ('en', ('Test answers', 'nothing that identifies you', 'those answers go with it'))):
+    for w in parole:
+        check(w in testo(PRIV[l]), f'{l}/privacy: manca «{w}»')
 # la cookie policy non può più dire «nessuna analisi del traffico» senza nominare il contatore delle pagine «diagnóstico»
 for p, w in (('it/cookie', 'conteggio nostro delle visite'), ('es/cookies', 'recuento propio de las visitas'), ('en/cookies', 'our own count of visits')):
     check(w in testo(ALL[p]), f'{p}: manca il contatore delle pagine «diagnóstico»')
-DATA_NUOVA = {'it': 'Ultimo aggiornamento: 29 novembre 2026', 'es': 'Última actualización: 29 de noviembre de 2026', 'en': 'Last updated: 29 November 2026'}
+DATA_NUOVA = {'it': 'Ultimo aggiornamento: 30 novembre 2026', 'es': 'Última actualización: 30 de noviembre de 2026', 'en': 'Last updated: 30 November 2026'}
 for name, h in ALL.items():
     if '/' in name:
         l = name[:2]
         check(DATA_NUOVA[l] in h, f'{name}: la data non è quella nuova')
-        check(not re.search(r'22 ottobre|22 de octubre|22 October', h), f'{name}: resta una data vecchia')
+        check(not re.search(r'22 ottobre|22 de octubre|22 October|29 novembre|29 de noviembre|29 November', h), f'{name}: resta una data vecchia')
         # frasi che non si possono sostenere (regole di Ele)
         for bad in ('conforme al RGPD', 'conforme al GDPR', 'GDPR compliant', 'compliant with the GDPR', 'no salen de la UE', 'non escono dall\'UE', 'never leave the EU', 'Resend (UE)', 'Resend (EU)'):
             check(bad not in h, f'{name}: frase non ammessa «{bad}»')
