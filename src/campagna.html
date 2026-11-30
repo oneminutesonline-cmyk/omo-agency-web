@@ -13,7 +13,8 @@
 <link rel="preload" href="/assets/fonts/BigShouldersDisplay-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>{{fontcss}}
-/* Pagine della campagna Meta: stesso disegno delle immagini degli annunci (antracite, carta, giallo solo su parola chiave e tasto). */
+/* Pagine della campagna Meta: stesso disegno degli annunci (antracite, carta, giallo solo su parola chiave e tasto).
+   Il test sta in sei schermate, una alla volta; ognuna entra in un telefono 375×667 senza scorrere. */
 :root{
   --antracite:#1C2226; --giallo:#F2B705; --giallo-su:#FFC830; --carta:#F4F1EA; --grigio:#AEB7BC;
   --riga:rgba(244,241,234,.16); --bordo:#8B959B; --aviso:#F5A08F;
@@ -27,110 +28,163 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   margin:0; background-color:var(--antracite); color:var(--carta);
-  font:500 18px/1.5 var(--text); -webkit-font-smoothing:antialiased;
+  font:500 17px/1.45 var(--text); -webkit-font-smoothing:antialiased;
   /* montanti: le linee verticali di un ponteggio, appena visibili, come nelle immagini */
   background-image:repeating-linear-gradient(90deg,rgba(244,241,234,.035) 0 2px,transparent 2px clamp(110px,16.6vw,200px));
   background-position:calc(var(--margine) - 2px) 0;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
 }
-p,h1,h2,ul{margin:0}
+p,h1,h2,h3,ul{margin:0}
 ul{padding:0;list-style:none}
 a{color:inherit;text-decoration-thickness:2px;text-underline-offset:4px}
 @media (hover:hover){a:hover{text-decoration-thickness:3px}}
-.oculto{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 b,strong{font-weight:700}
+button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--carta);outline-offset:3px;border-radius:6px}
+/* titoli e avvisi ricevono il fuoco dallo script: a chi usa la tastiera il contorno si mostra con più aria */
+h1:focus-visible,h2:focus-visible,.fallo:focus-visible{outline-offset:8px}
 [hidden]{display:none !important}
-/* «Gracias» e l'avviso ricevono il fuoco dallo script: a chi usa la tastiera il contorno si mostra con più aria */
-.gracias:focus-visible,.fallo:focus-visible{outline-offset:10px}
+.oculto{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .pagina,.pie{max-width:1240px;margin-inline:auto;padding-inline:var(--margine)}
-.pagina{padding-top:var(--s4)}
+.pagina{display:flex;flex-direction:column;padding-top:14px;padding-bottom:18px}
+@supports (min-height:100svh){.pagina{min-height:100svh}}
+.panel,.pantalla{display:flex;flex-direction:column;flex:1 1 auto}
+
+/* --- apertura --- */
 .filtro{
-  border-top:2px solid var(--riga); padding-top:var(--s3);
-  font-weight:700; font-size:13px; line-height:1.35; letter-spacing:.11em; text-transform:uppercase; color:var(--grigio); text-wrap:balance;
+  border-top:2px solid var(--riga); padding-top:var(--s2);
+  font-weight:700; font-size:12.5px; line-height:1.35; letter-spacing:.11em; text-transform:uppercase; color:var(--grigio); text-wrap:balance;
 }
 h1{
-  margin-top:var(--s4);
-  font:900 clamp(44px,13.2vw,64px)/1.05 var(--display); letter-spacing:.005em; text-transform:uppercase; text-wrap:balance;
+  margin-top:18px;
+  font:900 clamp(42px,13.4vw,62px)/1.04 var(--display); letter-spacing:.005em; text-transform:uppercase; text-wrap:balance;
   overflow-wrap:break-word; /* se il carattere del sito non è ancora arrivato, quello di riserva è più largo: mai scorrimento laterale */
 }
-h1 b{font-weight:900;color:var(--giallo)}
+h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 /* in maiuscolo il «¿» scende sotto la riga e tocca quella dopo: lo si alza */
-h1 .alza{position:relative;top:-.17em}
-.problema{margin-top:var(--s4);max-width:34em;font-size:19px;line-height:1.45}
-.problema p + p{margin-top:var(--s2)}
-.prova{margin-top:var(--s4);font-size:16px;line-height:1.4;color:var(--grigio)}
+.alza{position:relative;top:-.17em}
+.problema{margin-top:var(--s3);max-width:34em}
+.problema p + p{margin-top:var(--s1)}
+.prova{margin-top:14px;font-size:14.5px;line-height:1.4;color:var(--grigio)}
 .prova b{display:block;color:var(--carta)}
+#s-inicio{justify-content:flex-end;padding-top:20px}
+.despues{margin-top:10px;font-size:14.5px;line-height:1.45;color:var(--grigio)}
 
-.accion{margin-top:var(--s5);padding-top:var(--s5);border-top:2px solid var(--riga)}
-.oferta{font:700 21px/1.32 var(--text);text-wrap:pretty}
-.campo,.grupo,.consenso{margin-top:var(--s4)}
-.campo label,.grupo legend{display:block;padding:0;margin-bottom:var(--s1);font-weight:700;font-size:16px;line-height:1.35}
-.campo input{
-  display:block; width:100%; min-height:52px; padding:12px 14px; border:0; border-radius:6px;
-  background:var(--carta); color:var(--antracite); font:500 18px/1.3 var(--text);
-}
-.campo input[aria-invalid="true"]{box-shadow:0 0 0 3px var(--aviso)}
-.ayuda{margin-top:var(--s4);font-size:16px;line-height:1.4;color:var(--grigio)}
-.ayuda + .campo{margin-top:var(--s2)}
-.error{margin-top:var(--s1);font-weight:700;font-size:16px;line-height:1.35;color:var(--aviso)}
-.error:empty{display:none}
-.grupo{border:0;padding:0;margin-inline:0;min-width:0}
-.opciones{display:flex;flex-wrap:wrap;gap:var(--s1)}
-.opcion{position:relative}
-.opcion input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.opcion label{
-  display:flex; align-items:center; gap:10px; min-height:48px; padding:9px 16px 9px 12px;
-  border:2px solid var(--bordo); border-radius:6px; font-weight:600; font-size:16.5px; line-height:1.25;
-}
-.opcion label::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--bordo)}
-.opcion input:checked + label{background:var(--carta);border-color:var(--carta);color:var(--antracite)}
-.opcion input:checked + label::before{border-color:var(--antracite);background:radial-gradient(circle,var(--antracite) 0 4.5px,transparent 5.5px)}
-.opcion input:focus-visible + label{outline:3px solid var(--carta);outline-offset:3px}
-@media (hover:hover){.opcion input:not(:checked):hover + label{border-color:var(--carta)}}
-.consenso{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start}
-.consenso input{
-  -webkit-appearance:none; appearance:none; display:grid; place-content:center; width:28px; height:28px; margin:0;
-  border:2px solid var(--bordo); border-radius:6px; background:transparent; cursor:pointer;
-  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
-}
-@media (hover:hover){.consenso input:not(:checked):hover{border-color:var(--carta)}}
-.consenso input::before{content:"";width:16px;height:16px;background:var(--antracite);clip-path:polygon(12% 52%,0 66%,38% 100%,100% 22%,86% 9%,36% 72%);transform:scale(0)}
-.consenso input:checked{background:var(--carta);border-color:var(--carta)}
-.consenso input:checked::before{transform:scale(1)}
-.consenso input[aria-invalid="true"]{border-color:var(--aviso)}
-.consenso label{padding-left:var(--s2);font-size:16px;line-height:1.45;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.consenso .error,.consenso .leer{grid-column:2;padding-left:var(--s2)}
-.leer{margin-top:var(--s1);font-size:16px;color:var(--grigio)}
-.leer a{display:inline-block;padding-block:6px}
-.trampa{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+/* --- tasti --- */
 .tasto{
-  display:flex; align-items:center; justify-content:center; width:100%; min-height:58px; margin-top:var(--s5); padding:14px 24px;
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:56px; padding:12px 24px;
   border:0; border-radius:6px; background:var(--giallo); color:var(--antracite);
-  font:700 19px/1.2 var(--text); text-align:center; text-decoration:none; cursor:pointer;
+  font:700 18.5px/1.2 var(--text); text-align:center; text-decoration:none; cursor:pointer;
   touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
 @media (hover:hover){.tasto:hover{background:var(--giallo-su)}}
 .tasto:active{transform:translateY(1px)}
 .tasto[disabled]{background:var(--giallo);opacity:.6;cursor:progress;transform:none}
-.despues{margin-top:var(--s3);font-size:16px;line-height:1.45;color:var(--grigio)}
 
-.fallo{margin-top:var(--s5);padding:2px 0 2px var(--s3);border-left:4px solid var(--aviso)}
-.fallo:not([hidden]) + .tasto{margin-top:var(--s4)}
-.falloT{font-weight:700;font-size:18px;line-height:1.35}
-.contactos{margin-top:var(--s1)}
-.contactos a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:19px;white-space:nowrap}
-.fallo .ayuda{margin-top:var(--s1)}
-.fallo .ayuda:empty{display:none}
+/* --- barra del test: indietro e avanzamento --- */
+.barra{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:44px;margin-top:-6px}
+.atras{
+  display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 14px 0 2px; border:0; border-radius:6px; background:none;
+  font-weight:600; font-size:16px; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.atras::before{content:"";width:9px;height:9px;margin-left:3px;border-left:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg)}
+@media (hover:hover){.atras:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
+.avance{display:flex;align-items:center;gap:10px}
+.tramos{display:flex;gap:4px}
+.tramos span{width:20px;height:4px;border-radius:2px;background:rgba(244,241,234,.22)}
+.tramos .hecho{background:var(--carta)}
+.paso{font-weight:700;font-size:14px;color:var(--grigio);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-.gracias h2{font:900 clamp(60px,18vw,104px)/1 var(--display);letter-spacing:.005em;text-transform:uppercase}
-.gracias .lead{margin-top:var(--s3);font:700 21px/1.32 var(--text)}
-.gracias .lead + p{margin-top:var(--s2);color:var(--grigio)}
-.gracias .tasto{margin-top:var(--s4)}
+/* --- domande --- */
+.pregunta,.resultado{font-family:var(--display);font-weight:900;line-height:1.05;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word}
+.pregunta{margin-top:var(--s1);font-size:clamp(30px,9.2vw,46px)}
+/* una sola risposta: domanda e risposte stanno insieme in basso, dove arriva il pollice */
+#s-personas .pregunta,#s-papel .pregunta{margin-top:auto;padding-top:var(--s3);font-size:clamp(33px,10.6vw,46px)}
+#s-personas .opciones,#s-papel .opciones{margin-top:var(--s3);padding-top:0}
+.pista{margin-top:var(--s1);font-size:15px;color:var(--grigio)}
+.opciones{display:grid;gap:var(--s1);margin-top:auto;padding-top:var(--s2)}
+.opcion{
+  position:relative; display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:9px 16px;
+  border:2px solid var(--bordo); border-radius:6px; background:transparent;
+  font-weight:600; font-size:17px; line-height:1.25; text-align:left; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.opcion[aria-pressed="true"]{background:var(--carta);border-color:var(--carta);color:var(--antracite)}
+@media (hover:hover){.opcion[aria-pressed="false"]:hover{border-color:var(--carta)}}
+.varias .opcion{min-height:48px;padding-block:7px}
+.varias .opcion::before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--bordo);border-radius:4px}
+.varias .opcion[aria-pressed="true"]::before{border-color:var(--antracite);background:var(--antracite)}
+.varias .opcion[aria-pressed="true"]::after{
+  content:""; position:absolute; left:23px; top:50%; width:6px; height:11px;
+  border:solid var(--carta); border-width:0 2.5px 2.5px 0; transform:translateY(-62%) rotate(45deg);
+}
+.aviso{min-height:21px;margin-top:var(--s1);font-weight:700;font-size:15px;line-height:1.4;color:var(--aviso)}
+#seguir{margin-top:var(--s1)}
 
-.nota{margin-top:var(--s6);max-width:34em;font-size:16px;line-height:1.5;color:var(--grigio)}
-.pie{margin-top:var(--s5);padding-bottom:var(--s5)}
+/* --- risultato: i nove moduli, accesi quelli che servono --- */
+.resultado{margin-top:4px;font-size:clamp(27px,8vw,46px)}
+.modulos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(38px,1fr);gap:4px;flex:1 1 auto;max-height:228px;margin-top:var(--s2)}
+.modulos li{
+  display:flex; align-items:center; padding:3px 7px; border:1.5px solid var(--bordo); border-radius:5px;
+  font-weight:700; font-size:12.5px; line-height:1.15; color:var(--grigio); overflow-wrap:break-word; min-width:0;
+}
+.modulos li[data-estado="si"]{background:var(--carta);border-color:var(--carta);color:var(--antracite)}
+.modulos li[data-estado="luego"]{border-style:dashed}
+@keyframes enciende{from{opacity:.2}}
+.modulos li[data-estado="si"]{animation:enciende .32s ease-out both}
+.modulos .d2{animation-delay:.09s}.modulos .d3{animation-delay:.18s}.modulos .d4{animation-delay:.27s}.modulos .d5{animation-delay:.36s}
+.leyenda{display:flex;flex-wrap:wrap;gap:2px var(--s3);margin-top:var(--s1);font-size:12.5px;line-height:1.4;color:var(--grigio)}
+.leyenda span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border:1.5px solid var(--bordo);border-radius:3px;vertical-align:-1px}
+.leyenda .luego::before{border-style:dashed}
+
+/* --- contatto --- */
+#dx{margin-top:14px}
+.oferta{font:700 17px/1.3 var(--text);text-wrap:pretty}
+.campo{margin-top:var(--s1)}
+.campo label{display:block;margin-bottom:5px;font-weight:700;font-size:14px;line-height:1.25}
+.campo input{
+  display:block; width:100%; min-height:44px; padding:9px 12px; border:0; border-radius:6px;
+  background:var(--carta); color:var(--antracite); font:500 16px/1.3 var(--text);
+}
+.campo input:focus-visible{outline-offset:1px}
+.campo input[aria-invalid="true"]{box-shadow:inset 0 0 0 3px var(--aviso)}
+.error{margin-top:6px;font-weight:700;font-size:14.5px;line-height:1.35;color:var(--aviso)}
+.error:empty{display:none}
+.consenso{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;margin-top:10px}
+.consenso input{
+  -webkit-appearance:none; appearance:none; display:grid; place-content:center; width:26px; height:26px; margin:0;
+  border:2px solid var(--bordo); border-radius:6px; background:transparent; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+@media (hover:hover){.consenso input:not(:checked):hover{border-color:var(--carta)}}
+.consenso input::before{content:"";width:15px;height:15px;background:var(--antracite);clip-path:polygon(12% 52%,0 66%,38% 100%,100% 22%,86% 9%,36% 72%);transform:scale(0)}
+.consenso input:checked{background:var(--carta);border-color:var(--carta)}
+.consenso input:checked::before{transform:scale(1)}
+.consenso input[aria-invalid="true"]{border-color:var(--aviso)}
+.acepto{padding-left:10px;font-size:13.5px;line-height:1.4}
+.acepto label{margin-left:-10px;padding-left:10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.acepto a{color:var(--grigio);white-space:nowrap}
+.consenso .error{grid-column:2;padding-left:10px}
+.trampa{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+#dx .tasto{min-height:52px;margin-top:var(--s2)}
+.fallo{margin-top:var(--s3);padding:2px 0 2px var(--s3);border-left:4px solid var(--aviso)}
+.falloT{font-weight:700;font-size:17px;line-height:1.35}
+.contactos{margin-top:4px}
+.contactos a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:18px;white-space:nowrap}
+.fallo .nota{margin-top:4px;font-size:14.5px;color:var(--grigio)}
+.fallo .nota:empty{display:none}
+
+/* --- gracias --- */
+#s-gracias{justify-content:center}
+.gracias-t{font:900 clamp(60px,18vw,104px)/1 var(--display);letter-spacing:.005em;text-transform:uppercase}
+.lead{margin-top:var(--s2);font:700 20px/1.32 var(--text)}
+.lead + p{margin-top:var(--s1);color:var(--grigio)}
+#s-gracias .tasto{margin-top:var(--s4)}
+.puntal{margin-top:var(--s5);padding-top:var(--s3);border-top:2px solid var(--riga);font-size:14.5px;line-height:1.5;color:var(--grigio)}
+
+/* --- piede --- */
+.pie{padding-top:var(--s3);padding-bottom:var(--s5)}
 .firma{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);padding-top:var(--s3);border-top:2px solid var(--riga)}
 .marca{display:flex;align-items:center;gap:var(--s2);font-weight:700;font-size:17px}
 .logo{flex:none;width:46px;height:39px;background:url(/assets/omo-logo.png) no-repeat;background-size:75px 75px;background-position:-15px -21px;mix-blend-mode:screen}
@@ -138,87 +192,75 @@ h1 .alza{position:relative;top:-.17em}
 .enlaces a{display:inline-flex;align-items:center;min-height:44px}
 .razon{margin-top:var(--s1);font-size:14px;color:var(--grigio)}
 
+/* telefono: durante il test l'apertura lascia il posto alle domande */
+@media (max-width:899px){
+  .pagina:not([data-paso="0"]) .intro > :not(h1){display:none}
+  .pagina:not([data-paso="0"]) .intro h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* resta per i lettori di schermo */
+}
 @media (min-width:900px){
+  body{font-size:18px}
   .pagina{
-    display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); column-gap:clamp(48px,6.5vw,104px);
-    grid-template-areas:"filtro filtro" "intro accion" "nota accion"; grid-template-rows:auto auto 1fr; padding-top:var(--s6);
+    display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); column-gap:clamp(48px,6.5vw,104px); align-items:start;
+    min-height:0; padding-top:var(--s6); padding-bottom:var(--s6);
   }
-  .filtro{grid-area:filtro;font-size:14px}
-  .intro{grid-area:intro}
-  .accion{grid-area:accion;margin-top:var(--s5);padding-top:0;border-top:0}
-  .nota{grid-area:nota;align-self:end;margin-top:var(--s6)}
-  h1{margin-top:var(--s5);font-size:clamp(64px,6.9vw,96px);line-height:1.04}
+  .filtro{font-size:14px;padding-top:var(--s3)}
+  h1{margin-top:var(--s5);font-size:clamp(64px,6.9vw,96px)}
   .problema{margin-top:var(--s5);font-size:21px}
+  .problema p + p{margin-top:var(--s2)}
   .prova{margin-top:var(--s5);font-size:17px}
   .prova b{display:inline}
-  .oferta{font-size:23px}
-  .pie{margin-top:var(--s7)}
+  .panel{min-height:560px;padding-top:calc(var(--s3) + 19px + var(--s5))}
+  .pagina[data-paso="0"] .panel{align-self:end;min-height:0;padding-top:0}
+  #s-personas .pregunta,#s-papel .pregunta{margin-top:0;padding-top:0}
+  #s-personas .opciones,#s-papel .opciones{margin-top:var(--s5)}
+  #s-inicio{justify-content:flex-start;padding-top:0}
+  .despues{font-size:16px}
+  .barra{margin-top:-52px;margin-bottom:var(--s1)}
+  .pregunta{margin-top:0}
+  .opciones{margin-top:var(--s5);padding-top:0}
+  .opcion{font-size:18px}
+  .modulos{grid-auto-rows:minmax(58px,1fr);gap:6px;max-height:none;margin-top:var(--s4)}
+  .modulos li{padding:6px 12px;font-size:15px}
+  .leyenda{font-size:14px}
+  #dx{margin-top:var(--s5)}
+  .oferta{font-size:21px}
+  .campo{margin-top:var(--s3)}
+  .campo label{font-size:16px;margin-bottom:6px}
+  .campo input{min-height:50px;font-size:18px}
+  .consenso{margin-top:var(--s3)}
+  .acepto{font-size:15px}
+  #dx .tasto{min-height:56px;margin-top:var(--s4)}
+  #s-gracias{justify-content:flex-start}
 }
-@media (prefers-reduced-motion:reduce){.tasto:active{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .tasto:active{transform:none}
+  .modulos li[data-estado="si"]{animation:none}
+}
 </style>
 </head>
 <body>
-<main class="pagina">
-  <p class="filtro">{{filtro}}</p>
-
+<main class="pagina" id="test" data-paso="0" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}" data-reglas="{{reglas_json}}">
   <div class="intro">
-    <h1>{{titolo_html}}</h1>
+    <p class="filtro">{{filtro}}</p>
+    <h1 id="t-inicio" tabindex="-1">{{titolo_html}}</h1>
     <div class="problema">
 {{righe_html}}
     </div>
     <p class="prova">{{prova_testo}} <b translate="no">{{prova_clienti}}</b></p>
   </div>
 
-  <div class="accion">
-    <form id="dx" method="post" novalidate aria-labelledby="oferta" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}">
-      <h2 class="oferta" id="oferta">{{oferta}}</h2>
-
-      <div class="campo">
-        <label for="f-nome">{{l_nombre}}</label>
-        <input type="text" id="f-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" required aria-describedby="e-nome">
-        <p class="error" id="e-nome"></p>
+  <div class="panel">
+    <div class="barra" id="barra" hidden>
+      <button type="button" class="atras" id="atras">{{l_atras}}</button>
+      <div class="avance">
+        <div class="tramos" id="tramos" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="paso" id="paso"><span class="oculto" id="pasoAntes"></span><span id="pasoTexto"></span></p>
       </div>
+    </div>
 
-      <p class="ayuda" id="a-contacto">{{l_contacto_ayuda}}</p>
-      <div class="campo">
-        <label for="f-telefono">{{l_telefono}}</label>
-        <input type="tel" id="f-telefono" name="telefono" autocomplete="tel" inputmode="tel" maxlength="25" aria-describedby="a-contacto e-telefono">
-        <p class="error" id="e-telefono"></p>
-      </div>
-      <div class="campo">
-        <label for="f-email">{{l_email}}</label>
-        <input type="email" id="f-email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" aria-describedby="a-contacto e-email">
-        <p class="error" id="e-email"></p>
-      </div>
-
-      <fieldset class="grupo" id="g-ruolo" role="radiogroup" aria-labelledby="l-ruolo" aria-required="true" aria-describedby="e-ruolo">
-        <legend id="l-ruolo">{{l_papel}}</legend>
-        <div class="opciones">
-{{ruoli_html}}
-        </div>
-        <p class="error" id="e-ruolo"></p>
-      </fieldset>
-
-      <fieldset class="grupo" id="g-lavoratori" role="radiogroup" aria-labelledby="l-lavoratori" aria-required="true" aria-describedby="e-lavoratori">
-        <legend id="l-lavoratori">{{l_trabajadores}}</legend>
-        <div class="opciones">
-{{lavoratori_html}}
-        </div>
-        <p class="error" id="e-lavoratori"></p>
-      </fieldset>
-
-      <div class="trampa" aria-hidden="true">
-        <label for="f-sito">{{l_trampa}}</label>
-        <input type="text" id="f-sito" name="sito" tabindex="-1" autocomplete="off">
-      </div>
-
-      <div class="consenso">
-        <input type="checkbox" id="f-consenso" name="consenso" required aria-describedby="e-consenso">
-        <label for="f-consenso">{{l_consenso}}</label>
-        <p class="leer"><a href="{{privacidad}}">{{l_privacidad}}</a></p>
-        <p class="error" id="e-consenso"></p>
-      </div>
-
+    <section class="pantalla" id="s-inicio" aria-labelledby="t-inicio">
+      <button type="button" class="tasto" id="empezar">{{empezar}}</button>
+      <p class="despues">{{empezar_nota}}</p>
       <noscript>
         <div class="fallo">
           <p class="falloT">{{sinjs}}</p>
@@ -229,32 +271,84 @@ h1 .alza{position:relative;top:-.17em}
           </ul>
         </div>
       </noscript>
-      <div class="fallo" id="fallo" tabindex="-1" hidden>
-        <p class="falloT">{{fallo_titulo}}</p>
-        <ul class="contactos">
-          <li><a href="tel:{{tel_href}}">{{tel}}</a></li>
-          <li><a href="{{wa_href}}">WhatsApp</a></li>
-          <li><a href="{{mail_href}}">{{email}}</a></li>
-        </ul>
-        <p class="ayuda" id="falloPista"></p>
-        <p class="ayuda">{{fallo_sigue}}</p>
+    </section>
+
+    <section class="pantalla" id="s-personas" aria-labelledby="t-personas" hidden>
+      <h2 class="pregunta" id="t-personas" tabindex="-1">{{p_personas}}</h2>
+      <div class="opciones" role="group" aria-labelledby="t-personas">
+{{lavoratori_html}}
       </div>
-      <button class="tasto" type="submit">{{boton}}</button>
-      <p class="oculto" id="estado" role="status" aria-live="polite"></p>
-      <p class="despues">{{despues}}</p>
+    </section>
 
-    </form>
+    <section class="pantalla" id="s-problemas" aria-labelledby="t-problemas" hidden>
+      <h2 class="pregunta" id="t-problemas" tabindex="-1">{{p_problemas}}</h2>
+      <p class="pista" id="a-problemas">{{p_problemas_pista}}</p>
+      <div class="opciones varias" role="group" aria-labelledby="t-problemas" aria-describedby="a-problemas">
+{{problemi_html}}
+      </div>
+      <p class="aviso" id="avisoProblemas" role="status" aria-live="polite"></p>
+      <button type="button" class="tasto" id="seguir">{{seguir}}</button>
+    </section>
 
-    <div class="gracias" id="gracias" tabindex="-1" hidden>
-      <h2>{{gracias_titulo}}</h2>
+    <section class="pantalla" id="s-papel" aria-labelledby="t-papel" hidden>
+      <h2 class="pregunta" id="t-papel" tabindex="-1">{{p_papel}}</h2>
+      <div class="opciones" role="group" aria-labelledby="t-papel">
+{{ruoli_html}}
+      </div>
+    </section>
+
+    <section class="pantalla" id="s-resultado" aria-labelledby="t-resultado" hidden>
+      <h2 class="resultado" id="t-resultado" tabindex="-1"></h2>
+      <ul class="modulos" id="modulos" aria-label="{{l_modulos}}">
+{{moduli_html}}
+      </ul>
+      <p class="leyenda" aria-hidden="true"><span>{{por_ahora_no}}</span><span class="luego">{{se_anade}}</span></p>
+
+      <form id="dx" method="post" novalidate aria-labelledby="oferta">
+        <h3 class="oferta" id="oferta">{{oferta}}</h3>
+        <div class="campo">
+          <label for="f-nome">{{l_nombre}}</label>
+          <input type="text" id="f-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" required aria-describedby="e-nome">
+          <p class="error" id="e-nome"></p>
+        </div>
+        <div class="campo">
+          <label for="f-contacto">{{l_contacto}}</label>
+          <input type="text" id="f-contacto" name="contacto" autocomplete="tel" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="120" required aria-describedby="e-contacto">
+          <p class="error" id="e-contacto"></p>
+        </div>
+        <div class="trampa" aria-hidden="true">
+          <label for="f-sito">{{l_trampa}}</label>
+          <input type="text" id="f-sito" name="sito" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="consenso">
+          <input type="checkbox" id="f-consenso" name="consenso" required aria-describedby="e-consenso">
+          <p class="acepto"><label for="f-consenso">{{l_consenso}}</label> <a href="{{privacidad}}">{{l_privacidad}}</a></p>
+          <p class="error" id="e-consenso"></p>
+        </div>
+        <div class="fallo" id="fallo" tabindex="-1" hidden>
+          <p class="falloT">{{fallo_titulo}}</p>
+          <ul class="contactos">
+            <li><a href="tel:{{tel_href}}">{{tel}}</a></li>
+            <li><a href="{{wa_href}}">WhatsApp</a></li>
+            <li><a href="{{mail_href}}">{{email}}</a></li>
+          </ul>
+          <p class="nota" id="falloPista"></p>
+          <p class="nota">{{fallo_sigue}}</p>
+        </div>
+        <button class="tasto" type="submit">{{boton}}</button>
+        <p class="oculto" id="estado" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="pantalla" id="s-gracias" aria-labelledby="t-gracias" hidden>
+      <h2 class="gracias-t" id="t-gracias" tabindex="-1">{{gracias_titulo}}</h2>
       <p class="lead">{{gracias_texto}}</p>
       <p>{{gracias_reserva}}</p>
       <a class="tasto" href="{{cal_href}}">{{gracias_boton}}</a>
       <p class="despues">{{gracias_nota}}</p>
-    </div>
+      <p class="puntal">{{nota_puntal}}</p>
+    </section>
   </div>
-
-  <p class="nota">{{nota_puntal}}</p>
 </main>
 
 <footer class="pie">
@@ -268,78 +362,163 @@ h1 .alza{position:relative;top:-.17em}
 <script>
 (function () {
   'use strict';
-  var d = document, f = d.getElementById('dx');
-  if (!f) return;
+  var d = document, m = d.getElementById('test'), f = d.getElementById('dx');
+  if (!m || !f) return;
   d.documentElement.classList.add('js');
-  var api = f.getAttribute('data-api'), gancio = f.getAttribute('data-gancio');
-  var T = JSON.parse(f.getAttribute('data-textos'));
-  var tasto = f.querySelector('button[type=submit]');
-  var fallo = d.getElementById('fallo'), pista = d.getElementById('falloPista'), gracias = d.getElementById('gracias'), estado = d.getElementById('estado');
   var el = function (id) { return d.getElementById(id); };
+  var api = m.getAttribute('data-api'), gancio = m.getAttribute('data-gancio');
+  var T = JSON.parse(m.getAttribute('data-textos'));
+  var REGLAS = JSON.parse(m.getAttribute('data-reglas')); /* risposta → moduli: regole fisse, scritte in src/campagna.py */
+  var PANTALLAS = ['inicio', 'personas', 'problemas', 'papel', 'resultado', 'gracias'];
+  var resp = { lavoratori: '', problemi: [], ruolo: '' };
+  var paso = 0, hecho = false, enviando = false, conHistorial = false, porScript = false, yaEnviado = {};
+  var tasto = f.querySelector('button[type=submit]');
+  var fallo = el('fallo'), pista = el('falloPista'), estado = el('estado'), aviso = el('avisoProblemas');
 
+  /* --- servizio contatti: solo POST in JSON, senza cookie --- */
   function manda(ruta, datos, opciones) {
     var o = { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) };
     for (var k in opciones) o[k] = opciones[k];
     return fetch(api + ruta, o);
   }
-
-  /* contatore senza cookie e senza dati personali: solo gancio ed evento */
-  function evento(nombre) {
-    try { manda('/api/campagna/evento', { gancio: gancio, evento: nombre }, { keepalive: true }).catch(function () {}); } catch (e) {}
+  /* contatori: nessun dato personale, mai un errore mostrato a chi sta facendo il test, ognuno una volta sola per visita */
+  function cuenta(clave, ruta, datos) {
+    if (yaEnviado[clave]) return;
+    yaEnviado[clave] = true;
+    try { manda(ruta, datos, { keepalive: true }).catch(function () {}); } catch (e) {}
   }
-  evento('visita');
-  var iniciado = false;
+  function evento(nombre) { cuenta(nombre, '/api/campagna/evento', { gancio: gancio, evento: nombre }); }
+
+  function enfoca(e) { porScript = true; try { e.focus(); } finally { porScript = false; } }
+
+  /* --- schermate --- */
+  function pulsados(grupo) {
+    return [].map.call(m.querySelectorAll('.opcion[data-grupo="' + grupo + '"][aria-pressed="true"]'), function (b) { return b.getAttribute('data-valor'); });
+  }
+  function pinta() {
+    var si = {};
+    resp.problemi.forEach(function (p) { (REGLAS[p] || []).forEach(function (letra) { si[letra] = true; }); });
+    var n = 0;
+    [].forEach.call(el('modulos').children, function (li) {
+      var letra = li.getAttribute('data-modulo');
+      li.className = '';
+      if (li.getAttribute('data-estado') === 'luego') return; /* l'assistente non si accende mai da solo */
+      li.setAttribute('data-estado', si[letra] ? 'si' : 'no');
+      li.querySelector('.oculto').textContent = si[letra] ? T.loNecesitas : T.porAhoraNo;
+      if (si[letra]) { n += 1; li.className = 'd' + n; }
+    });
+    var t = el('t-resultado'), b = d.createElement('b');
+    b.textContent = T.numeros[n] || String(n);
+    t.textContent = '';
+    t.appendChild(d.createTextNode(T.resultadoAntes));
+    t.appendChild(b);
+    t.appendChild(d.createTextNode(T.resultadoDespues));
+  }
+  function muestra(n, conFoco) {
+    paso = n;
+    m.setAttribute('data-paso', String(n));
+    PANTALLAS.forEach(function (p, i) { el('s-' + p).hidden = i !== n; });
+    var enTest = n >= 1 && n <= 4;
+    el('barra').hidden = !enTest;
+    if (enTest) {
+      el('pasoAntes').textContent = n < 4 ? T.pregunta + ' ' : '';
+      el('pasoTexto').textContent = n < 4 ? T.paso.replace('{n}', String(n)) : T.resultado;
+      [].forEach.call(el('tramos').children, function (s, i) { s.className = i < n ? 'hecho' : ''; });
+    }
+    if (n === 4) {
+      pinta();
+      cuenta('test', '/api/campagna/test', { gancio: gancio, lavoratori: resp.lavoratori, ruolo: resp.ruolo, problemi: resp.problemi });
+    }
+    if (conFoco) {
+      window.scrollTo(0, 0);
+      enfoca(el('t-' + PANTALLAS[n]));
+    }
+  }
+  /* non si arriva a una schermata senza le risposte che le servono (per esempio dopo aver ricaricato la pagina) */
+  function alcanzable(n) {
+    if (n >= 2 && !resp.lavoratori) return 1;
+    if (n >= 3 && !resp.problemi.length) return 2;
+    if (n >= 4 && !resp.ruolo) return 3;
+    return n;
+  }
+  /* ogni passo avanti è anche un passo nella cronologia: il tasto «indietro» del telefono torna alla domanda di prima */
+  function avanza(n) {
+    try { history.pushState({ paso: n }, ''); conHistorial = true; } catch (e) {}
+    muestra(n, true);
+  }
+  function retrocede() {
+    if (conHistorial) history.back(); else if (paso > 0) muestra(paso - 1, true);
+  }
+  window.addEventListener('popstate', function (e) {
+    var n = e.state && typeof e.state.paso === 'number' ? e.state.paso : 0;
+    if (hecho) {
+      muestra(5, false);
+      if (n > 0) history.go(-n); /* dopo l'invio non si torna nel test: il prossimo «indietro» esce dalla pagina */
+      return;
+    }
+    muestra(alcanzable(Math.max(0, Math.min(4, n))), true);
+  });
+  try { history.replaceState({ paso: 0 }, ''); } catch (e) {}
+
+  el('empezar').addEventListener('click', function () { evento('test_iniciado'); avanza(1); });
+  el('atras').addEventListener('click', retrocede);
+  el('seguir').addEventListener('click', function () {
+    if (!resp.problemi.length) { aviso.textContent = T.alMenosUna; return; }
+    avanza(3);
+  });
+  m.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.opcion') : null;
+    if (!b) return;
+    var grupo = b.getAttribute('data-grupo'), valor = b.getAttribute('data-valor');
+    if (grupo === 'problemi') {
+      var puesto = b.getAttribute('aria-pressed') === 'true';
+      if (!puesto && resp.problemi.length >= 3) { aviso.textContent = T.hastaTres; return; } /* la quarta non si seleziona */
+      b.setAttribute('aria-pressed', puesto ? 'false' : 'true');
+      resp.problemi = pulsados('problemi');
+      aviso.textContent = '';
+      return;
+    }
+    [].forEach.call(m.querySelectorAll('.opcion[data-grupo="' + grupo + '"]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    resp[grupo] = valor;
+    avanza(grupo === 'lavoratori' ? 2 : 4);
+  });
+
+  /* --- contatto --- */
   function alTocar(e) {
     var t = e.target;
-    if (iniciado || !t || t.tagName !== 'INPUT' || t.name === 'sito') return;
-    iniciado = true;
+    if (porScript || !t || t.tagName !== 'INPUT' || t.name === 'sito') return;
     evento('modulo_iniziato');
   }
   ['focusin', 'input', 'change'].forEach(function (n) { f.addEventListener(n, alTocar); });
 
-  function elegido(nombre) {
-    var c = f.querySelector('input[name="' + nombre + '"]:checked');
-    return c ? c.value : '';
-  }
-  function marca(campos, idError, texto) {
-    el(idError).textContent = texto || '';
-    campos.forEach(function (c) { if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); });
-  }
-
   function valida() {
-    var nome = el('f-nome'), tel = el('f-telefono'), email = el('f-email'), cons = el('f-consenso');
-    var v = { nome: nome.value.trim(), telefono: tel.value.trim(), email: email.value.trim(), ruolo: elegido('ruolo'), lavoratori: elegido('lavoratori') };
+    var nome = el('f-nome'), con = el('f-contacto'), cons = el('f-consenso');
+    var v = { nome: nome.value.trim(), contacto: con.value.trim() };
     var primero = null;
-    function error(campos, idError, texto, foco) {
-      marca(campos, idError, texto);
-      if (texto && !primero) primero = foco || campos[0];
+    function error(campo, idError, texto) {
+      el(idError).textContent = texto || '';
+      if (texto) campo.setAttribute('aria-invalid', 'true'); else campo.removeAttribute('aria-invalid');
+      if (texto && !primero) primero = campo;
     }
-    error([nome], 'e-nome', v.nome.length < 2 ? T.nombre : (/https?:|www\.|\/\//i.test(v.nome) ? T.nombreEnlace : ''));
-    var cifras = v.telefono.replace(/\D/g, '').length;
-    var telMal = v.telefono && (cifras < 9 || cifras > 15 || !/^[+\d\s().\-]+$/.test(v.telefono));
-    var mailMal = v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email);
-    if (!v.telefono && !v.email) {
-      marca([email], 'e-email', '');
-      error([tel, email], 'e-telefono', T.contacto);
-    } else {
-      error([tel], 'e-telefono', telMal ? T.telefono : '');
-      error([email], 'e-email', mailMal ? T.email : '');
-    }
-    error([el('g-ruolo')], 'e-ruolo', v.ruolo ? '' : T.papel, f.querySelector('input[name="ruolo"]'));
-    error([el('g-lavoratori')], 'e-lavoratori', v.lavoratori ? '' : T.trabajadores, f.querySelector('input[name="lavoratori"]'));
-    error([cons], 'e-consenso', cons.checked ? '' : T.consentimiento);
-    if (primero) { estado.textContent = T.revisa; primero.focus(); return null; }
+    error(nome, 'e-nome', v.nome.length < 2 ? T.nombre : (/https?:|www\.|\/\//i.test(v.nome) ? T.nombreEnlace : ''));
+    var esCorreo = v.contacto.indexOf('@') > -1;
+    var cifras = v.contacto.replace(/\D/g, '').length;
+    var mal = '';
+    if (!v.contacto) mal = T.contacto;
+    else if (esCorreo) { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.contacto)) mal = T.email; }
+    else if (cifras < 9 || cifras > 15 || !/^[+\d\s().\-]+$/.test(v.contacto)) mal = T.telefono;
+    error(con, 'e-contacto', mal);
+    error(cons, 'e-consenso', cons.checked ? '' : T.consentimiento);
+    if (primero) { estado.textContent = T.revisa; enfoca(primero); return null; }
     var datos = { nome: v.nome };
-    if (v.email) datos.email = v.email;
-    if (v.telefono) datos.telefono = v.telefono;
-    datos.ruolo = v.ruolo; datos.lavoratori = v.lavoratori; datos.gancio = gancio;
+    datos[esCorreo ? 'email' : 'telefono'] = v.contacto;
+    datos.ruolo = resp.ruolo; datos.lavoratori = resp.lavoratori; datos.gancio = gancio;
     datos.origine = 'pagina'; datos.lingua = 'es'; datos.consenso = true;
+    datos.problemi = resp.problemi;
     var sito = el('f-sito').value;
     if (sito) datos.sito = sito;
     return datos;
   }
-
-  var enviando = false, hecho = false;
   function termina() {
     enviando = false;
     estado.textContent = '';
@@ -349,17 +528,14 @@ h1 .alza{position:relative;top:-.17em}
   function bien() {
     hecho = true;
     termina();
-    f.hidden = true;
-    gracias.hidden = false;
-    gracias.focus();
+    muestra(5, true);
   }
-  function mal(estado) {
+  function mal(codigo) {
     termina();
-    pista.textContent = estado === 400 ? T.p400 : (estado === 429 ? T.p429 : '');
+    pista.textContent = codigo === 400 ? T.p400 : (codigo === 429 ? T.p429 : '');
     fallo.hidden = false;
-    fallo.focus();
+    enfoca(fallo);
   }
-
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     if (enviando || hecho) return; /* doppio tocco: un solo invio */
@@ -376,16 +552,18 @@ h1 .alza{position:relative;top:-.17em}
     var envio;
     try { envio = manda('/api/campagna', datos, corte ? { signal: corte.signal } : {}); } catch (err) { envio = Promise.reject(err); }
     envio.then(function (r) {
-      if (!r.ok) throw { estado: r.status };
+      if (!r.ok) throw { codigo: r.status }; /* ogni risposta non 2xx, 502 compreso, è «invio non riuscito» */
       return r.json().catch(function () { return { ok: true }; });
     }).then(function (j) {
       clearTimeout(reloj);
       if (j && j.ok === false) mal(0); else bien();
     }).catch(function (err) {
       clearTimeout(reloj);
-      mal(err && err.estado);
+      mal(err && err.codigo);
     });
   });
+
+  evento('visita');
 })();
 </script>
 </body>
