@@ -51,6 +51,11 @@ h1:focus-visible,h2:focus-visible,.fallo:focus-visible{outline-offset:8px}
 @supports (min-height:100svh){.pagina{min-height:100svh}}
 .panel,.pantalla{display:flex;flex-direction:column;flex:1 1 auto}
 
+/* --- marca in cima (solo telefono: su schermo grande c'è già nel piede, a vista) --- */
+.cima{display:none;align-items:center;gap:10px;margin-bottom:5px;font-weight:700;font-size:15px}
+.cima .logo{width:37px;height:31px;background-size:60px 60px;background-position:-12px -17px}
+@media (max-width:899px){.cima{display:flex}.pagina{padding-top:7px}}
+
 /* --- apertura --- */
 .filtro{
   border-top:2px solid var(--riga); padding-top:var(--s2);
@@ -69,7 +74,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 .problema p + p{margin-top:var(--s1)}
 .prova{margin-top:14px;font-size:14.5px;line-height:1.4;color:var(--grigio)}
 .prova b{display:block;color:var(--carta)}
-#s-inicio{justify-content:flex-end;padding-top:20px}
+#s-inicio{justify-content:flex-start;padding-top:var(--s4)}
 .despues{margin-top:10px;font-size:14.5px;line-height:1.45;color:var(--grigio)}
 
 /* --- tasti --- */
@@ -100,8 +105,8 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 /* --- domande --- */
 .pregunta,.resultado{font-family:var(--display);font-weight:900;line-height:1.05;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word}
 .pregunta{margin-top:var(--s1);font-size:clamp(30px,9.2vw,46px)}
-/* una sola risposta: domanda e risposte stanno insieme in basso, dove arriva il pollice */
-#s-personas .pregunta,#s-gestion .pregunta,#s-papel .pregunta{margin-top:auto;padding-top:var(--s3);font-size:clamp(33px,10.6vw,46px)}
+/* una sola risposta: domanda e risposte partono dall'alto, subito sotto la barra; il vuoto resta in fondo */
+#s-personas .pregunta,#s-gestion .pregunta,#s-papel .pregunta{margin-top:var(--s3);font-size:clamp(33px,10.6vw,46px)}
 #s-personas .opciones,#s-gestion .opciones,#s-papel .opciones{margin-top:var(--s3);padding-top:0}
 .pista{margin-top:var(--s1);font-size:15px;color:var(--grigio)}
 .opciones{display:grid;gap:var(--s1);margin-top:auto;padding-top:var(--s2)}
@@ -113,7 +118,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 }
 .opcion[aria-pressed="true"]{background:var(--carta);border-color:var(--carta);color:var(--antracite)}
 @media (hover:hover){.opcion[aria-pressed="false"]:hover{border-color:var(--carta)}}
-.varias .opcion{min-height:48px;padding-block:7px}
+.varias .opcion{min-height:46px;padding-block:6px}
 .varias .opcion::before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--bordo);border-radius:4px}
 .varias .opcion[aria-pressed="true"]::before{border-color:var(--antracite);background:var(--antracite)}
 .varias .opcion[aria-pressed="true"]::after{
@@ -242,6 +247,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 </head>
 <body>
 <main class="pagina" id="test" data-paso="0" data-lingua="{{lingua}}" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}" data-reglas="{{reglas_json}}">
+  <p class="cima" translate="no"><span class="logo" aria-hidden="true"></span>OMO Agency</p>
   <div class="intro">
     <p class="filtro">{{filtro}}</p>
     <h1 id="t-inicio" tabindex="-1"{{h1_clase}}>{{titolo_html}}</h1>
