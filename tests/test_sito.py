@@ -274,21 +274,26 @@ for w in ('Supabase', 'Vercel', 'Resend', 'Estados Unidos', 'Meta', 'Cal.com', '
 for l, parole in (('it', ('Supabase', 'Vercel', 'Resend', 'Stati Uniti', 'Facebook', 'Cal.com')), ('en', ('Supabase', 'Vercel', 'Resend', 'United States', 'Facebook', 'Cal.com'))):
     for w in parole:
         check(w in testo(PRIV[l]), f'{l}/privacy: manca «{w}»')
-# variante del 30/11: le risposte del test si salvano senza dati che identificano; se si lascia il contatto, lo accompagnano
-for l, parole in (('es', ('Respuestas del test', 'sin ningún dato que te identifique', 'esas respuestas lo acompañan')),
-                  ('it', ('Risposte del test', 'senza alcun dato che ti identifichi', 'quelle risposte lo accompagnano')),
-                  ('en', ('Test answers', 'nothing that identifies you', 'those answers go with it'))):
+# le risposte del test (quattro, dall'1/12) si salvano senza dati che identificano; se si lascia il contatto, lo accompagnano
+for l, parole in (('es', ('Respuestas del test', 'test de cuatro preguntas', 'cómo lo lleváis hoy', 'esas cuatro respuestas', 'sin ningún dato que te identifique', 'esas respuestas lo acompañan')),
+                  ('it', ('Risposte del test', 'test di quattro domande', 'come lo gestite oggi', 'quelle quattro risposte', 'senza alcun dato che ti identifichi', 'quelle risposte lo accompagnano')),
+                  ('en', ('Test answers', 'four-question test', 'how you manage it today', 'those four answers', 'nothing that identifies you', 'those answers go with it'))):
     for w in parole:
         check(w in testo(PRIV[l]), f'{l}/privacy: manca «{w}»')
+    for w in ('tres preguntas', 'tres respuestas', 'tre domande', 'tre risposte', 'three-question', 'three answers'):
+        check(w not in testo(PRIV[l]), f'{l}/privacy: resta «{w}»')
+# le pagine della diagnosi ora sono anche in italiano: nessun testo legale può più dire che sono solo in spagnolo
+for p in ('it/privacy', 'it/cookie', 'en/privacy', 'en/cookies'):
+    check(not re.search(r'che sono in spagnolo|\(in spagnolo\)|which are in Spanish|\(in Spanish\)', testo(ALL[p])), f'{p}: dice ancora che le pagine della diagnosi sono solo in spagnolo')
 # la cookie policy non può più dire «nessuna analisi del traffico» senza nominare il contatore delle pagine «diagnóstico»
 for p, w in (('it/cookie', 'conteggio nostro delle visite'), ('es/cookies', 'recuento propio de las visitas'), ('en/cookies', 'our own count of visits')):
     check(w in testo(ALL[p]), f'{p}: manca il contatore delle pagine «diagnóstico»')
-DATA_NUOVA = {'it': 'Ultimo aggiornamento: 30 novembre 2026', 'es': 'Última actualización: 30 de noviembre de 2026', 'en': 'Last updated: 30 November 2026'}
+DATA_NUOVA = {'it': 'Ultimo aggiornamento: 1 dicembre 2026', 'es': 'Última actualización: 1 de diciembre de 2026', 'en': 'Last updated: 1 December 2026'}
 for name, h in ALL.items():
     if '/' in name:
         l = name[:2]
         check(DATA_NUOVA[l] in h, f'{name}: la data non è quella nuova')
-        check(not re.search(r'22 ottobre|22 de octubre|22 October|29 novembre|29 de noviembre|29 November', h), f'{name}: resta una data vecchia')
+        check(not re.search(r'22 ottobre|22 de octubre|22 October|29 novembre|29 de noviembre|29 November|30 novembre|30 de noviembre|30 November', h), f'{name}: resta una data vecchia')
         # frasi che non si possono sostenere (regole di Ele)
         for bad in ('conforme al RGPD', 'conforme al GDPR', 'GDPR compliant', 'compliant with the GDPR', 'no salen de la UE', 'non escono dall\'UE', 'never leave the EU', 'Resend (UE)', 'Resend (EU)'):
             check(bad not in h, f'{name}: frase non ammessa «{bad}»')
