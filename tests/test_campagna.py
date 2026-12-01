@@ -314,7 +314,7 @@ def prove(browser, base):
         check(p['resultado2']['paso'] == '5' and p['resultado2']['modulos'] == p['resultado']['modulos'], f'{pagina}: rifatto il percorso, stesso risultato')
         check(eventi(r) == ev(g, 'visita', 'test_iniciado', 'modulo_iniziato'), f'{pagina}: eventi (ognuno una volta sola): {eventi(r)}')
         risposte = {'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos', 'presupuestos', 'planificacion'], 'gestione': 'excel_whatsapp'}
-        check(test(r) == [dict(risposte, gancio=g)], f'{pagina}: il test finito si manda una volta sola per visita, anche rifacendolo: {test(r)}')
+        check(test(r) == [dict(risposte, gancio=g, lingua=lingua)], f'{pagina}: il test finito si manda una volta sola per visita, anche rifacendolo: {test(r)}')
         check(len(lead(r)) == 1, f'{pagina}: doppio tocco, deve partire un solo contatto, partiti {len(lead(r))}')
         if lead(r):
             c = lead(r)[0]
@@ -329,7 +329,7 @@ def prove(browser, base):
         T, r, p = TXT[lingua], R[nome], R[nome]['pasos']
         check(p['primero']['resultado'] == T['frase'][1] and p['primero']['modulos'][0] == 'A:si', f'{nome}: un solo modulo: «{p["primero"]["resultado"]}»')
         check(p['segundo']['resultado'] == T['frase'][2] and [m for m in p['segundo']['modulos'] if m.endswith(':si')] == ['G:si', 'F:si'], f'{nome}: risposte cambiate: «{p["segundo"]["resultado"]}», {p["segundo"]["modulos"]}')
-        check(test(r) == [{'gancio': 'g2', 'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos'], 'gestione': 'excel_whatsapp'}], f'{nome}: il test si conta una volta sola, con le prime risposte: {test(r)}')
+        check(test(r) == [{'gancio': 'g2', 'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos'], 'gestione': 'excel_whatsapp', 'lingua': lingua}], f'{nome}: il test si conta una volta sola, con le prime risposte: {test(r)}')
         check(len(lead(r)) == 1 and lead(r)[0]['corpo'] == {'nome': 'Marta Prueba', 'email': 'marta.prueba@example.com', 'ruolo': 'titular', 'lavoratori': '10_100', 'gancio': 'g2', 'origine': 'pagina',
                                                              'lingua': lingua, 'consenso': True, 'problemi': ['subcontratas', 'gastos'], 'gestione': 'programa'},
               f'{nome}: il contatto porta le risposte ultime e l\'email: {[c["corpo"] for c in lead(r)]}')
