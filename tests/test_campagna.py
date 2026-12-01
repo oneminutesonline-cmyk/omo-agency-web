@@ -1,10 +1,10 @@
-"""Prove di comportamento del «test de un minuto» in un browser vero (python tests/test_campagna.py).
+"""Prove di comportamento del «test di un minuto» in un browser vero (python tests/test_campagna.py).
 
-Apre le due pagine generate con Chrome senza finestra, in una cornice grande come un telefono stretto (375×667).
-Le chiamate al servizio contatti NON partono mai: `fetch` viene sostituito nella pagina da una finta che
-registra le chiamate e risponde come deciso dalla prova (200, 400, 429, 500, 502, rete assente, risposta che
-non arriva; eventi e test che falliscono). In più l'indirizzo del servizio viene cambiato in uno che non
-risponde, così nemmeno un errore della prova può scrivere nel servizio vero.
+Apre le quattro pagine generate (italiano e spagnolo, g1 e g2) con Chrome senza finestra, in una cornice grande
+come un telefono stretto (375×667). Le chiamate al servizio contatti NON partono mai: `fetch` viene sostituito
+nella pagina da una finta che registra le chiamate e risponde come deciso dalla prova (200, 400, 429, 500, 502,
+rete assente, risposta che non arriva; eventi e test che falliscono). In più l'indirizzo del servizio viene
+cambiato in uno che non risponde, così nemmeno un errore della prova può scrivere nel servizio vero.
 
 Schermate per la rilettura:  python tests/test_campagna.py --foto <cartella>
 Se Chrome o Edge non ci sono, la prova viene saltata (esce con 0 e lo scrive).
@@ -20,8 +20,22 @@ MORTO = 'http://127.0.0.1:9'  # porta «discard»: nessuno risponde
 BROWSER = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
            '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-PAGINE = {'g1': 'documentos', 'g2': 'modulos'}
+PAGINE = {'es_g1': '/es/diagnostico/documentos/', 'es_g2': '/es/diagnostico/modulos/', 'it_g1': '/it/diagnosi/documenti/', 'it_g2': '/it/diagnosi/moduli/'}
 TELEFONO = (375, 667)  # il caso stretto: ogni schermata deve starci senza scorrere
+
+# Le frasi che la pagina deve mostrare, per lingua (quelle di src/campagna.py: se cambiano lì, cambiano qui).
+TXT = {
+    'es': {'frase': {1: 'Tu empresa necesita un módulo, no los nueve.', 2: 'Tu empresa necesita dos módulos, no los nueve.', 3: 'Tu empresa necesita tres módulos, no los nueve.',
+                     5: 'Tu empresa necesita cinco módulos, no los nueve.'},
+           'domanda': 'Pregunta {n} de 4', 'risultato': 'Resultado', 'massimo': 'Elige hasta tres', 'almeno': 'Marca al menos una.',
+           'tasto': 'Pedir el diagnóstico', 'invio': 'Enviando…', 'controlla': 'Revisa los campos marcados.', 'no': 'por ahora no', 'dopo': 'se añade después',
+           'telefono': 'teléfono', 'email': 'correo'},
+    'it': {'frase': {1: 'Ti serve un modulo, non tutti e nove.', 2: 'Ti servono due moduli, non tutti e nove.', 3: 'Ti servono tre moduli, non tutti e nove.',
+                     5: 'Ti servono cinque moduli, non tutti e nove.'},
+           'domanda': 'Domanda {n} di 4', 'risultato': 'Risultato', 'massimo': 'Scegline al massimo tre', 'almeno': 'Segnane almeno una.',
+           'tasto': 'Chiedi la diagnosi', 'invio': 'Invio in corso…', 'controlla': 'Controlla i campi segnati.', 'no': 'per ora no', 'dopo': 'si aggiunge dopo',
+           'telefono': 'telefono', 'email': 'email'},
+}
 
 # Finta di fetch: registra ogni chiamata e risponde secondo il modo scelto.
 FINTA = """<script>(function(){
@@ -40,7 +54,7 @@ FINTA = """<script>(function(){
 
 # Chi «tocca» la pagina. Dati inventati; il telefono è scritto «come viene» apposta.
 GUIDA = """<script>(async function(){
-  var nombre = %s, en_foto = %s;
+  var nombre = %s, en_foto = %s, contacto_dado = %s;
   var $ = function(s){ return document.querySelector(s); };
   var espera = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   function visible(e){ return !!e && !e.hidden && e.getClientRects().length > 0; }
@@ -48,6 +62,7 @@ GUIDA = """<script>(async function(){
   function elige(grupo, valor){ return toca('[data-grupo="' + grupo + '"][data-valor="' + valor + '"]'); }
   function metti(id, v){ var e = document.getElementById(id); e.focus(); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }
   function marca(id){ var e = document.getElementById(id); e.checked = true; e.dispatchEvent(new Event('change', {bubbles: true})); }
+  async function atras(){ await toca('#atras'); await espera(200); }
   function foto(){
     var m = $('main'), t = $('#dx button[type=submit]'), txt = function(s){ var e = $(s); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
     return {
@@ -57,10 +72,12 @@ GUIDA = """<script>(async function(){
       alto: Math.ceil(m.getBoundingClientRect().height), ventana: window.innerHeight,
       largo: document.documentElement.scrollWidth > window.innerWidth,
       progreso: visible($('#paso')) ? txt('#paso') : '', atras: visible($('#atras')),
+      tramos: document.querySelectorAll('#tramos .hecho').length,
       pulsados: [].map.call(document.querySelectorAll('.opcion[aria-pressed=true]'), function(e){ return e.getAttribute('data-grupo') + ':' + e.getAttribute('data-valor'); }),
       aviso: txt('#avisoProblemas'), resultado: txt('#t-resultado'),
       modulos: [].map.call(document.querySelectorAll('#modulos li'), function(e){ return e.getAttribute('data-modulo') + ':' + e.getAttribute('data-estado'); }),
       textoModulos: txt('#modulos'),
+      rotos: [].filter.call(document.querySelectorAll('#modulos li'), function(e){ return e.scrollWidth > e.clientWidth + 1; }).map(function(e){ return e.getAttribute('data-modulo'); }),
       tasto: {spento: t.disabled, testo: t.textContent.trim()},
       errori: [].map.call(document.querySelectorAll('#dx .error'), function(e){ return e.textContent.trim() ? e.id : ''; }).filter(String),
       textoErrori: [].map.call(document.querySelectorAll('#dx .error'), function(e){ return e.textContent.trim(); }).filter(String),
@@ -69,12 +86,13 @@ GUIDA = """<script>(async function(){
       valori: {nome: $('#f-nome').value, contacto: $('#f-contacto').value, consenso: $('#f-consenso').checked}
     };
   }
-  async function hastaResultado(problemas){
+  async function hastaPapel(problemas){
     await toca('#empezar'); await elige('lavoratori', '10_100');
     for (var i = 0; i < problemas.length; i++) await elige('problemi', problemas[i]);
-    await toca('#seguir'); await elige('ruolo', 'encargado');
+    await toca('#seguir'); await elige('gestione', 'excel_whatsapp');
   }
-  function rellena(contacto){ metti('f-nome', 'Marta Prueba'); metti('f-contacto', contacto || '+34 600 00 00 00'); marca('f-consenso'); }
+  async function hastaResultado(problemas){ await hastaPapel(problemas); await elige('ruolo', 'encargado'); }
+  function rellena(contacto){ metti('f-nome', 'Marta Prueba'); metti('f-contacto', contacto || contacto_dado || '+34 600 00 00 00'); marca('f-consenso'); }
   async function envia(){ var t = $('#dx button[type=submit]'); t.click(); t.click(); $('#dx').requestSubmit(); await espera(400); }
   var pasos = {}, r = {pasos: pasos};
   var GUIONES = {
@@ -85,25 +103,28 @@ GUIDA = """<script>(async function(){
       await elige('lavoratori', '10_100'); pasos.problemas0 = foto();
       await elige('problemi', 'planificacion'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); pasos.problemas3 = foto();
       await elige('problemi', 'facturas'); pasos.problemas4 = foto();
-      await toca('#seguir'); pasos.papel = foto();
+      await toca('#seguir'); pasos.gestion = foto();
+      await elige('gestione', 'excel_whatsapp'); pasos.papel = foto();
       await elige('ruolo', 'encargado'); pasos.resultado = foto();
-      await toca('#atras'); await espera(200); pasos.vuelta_papel = foto();
-      await toca('#atras'); await espera(200); pasos.vuelta_problemas = foto();
-      await toca('#atras'); await espera(200); pasos.vuelta_personas = foto();
-      await toca('#atras'); await espera(200); pasos.vuelta_inicio = foto();
-      await toca('#empezar'); await elige('lavoratori', '10_100'); await toca('#seguir'); await elige('ruolo', 'encargado'); pasos.resultado2 = foto();
+      await atras(); pasos.vuelta_papel = foto();
+      await atras(); pasos.vuelta_gestion = foto();
+      await atras(); pasos.vuelta_problemas = foto();
+      await atras(); pasos.vuelta_personas = foto();
+      await atras(); pasos.vuelta_inicio = foto();
+      await toca('#empezar'); await elige('lavoratori', '10_100'); await toca('#seguir'); await elige('gestione', 'excel_whatsapp'); await elige('ruolo', 'encargado'); pasos.resultado2 = foto();
       rellena(); await envia();
     },
     cambia: async function(){   /* rifà il test con altre risposte: il risultato cambia, il test si conta una volta sola */
       await hastaResultado(['documentos']); pasos.primero = foto();
-      await toca('#atras'); await espera(200); await toca('#atras'); await espera(200);
+      await atras(); await atras(); await atras();
       await elige('problemi', 'documentos'); await elige('problemi', 'gastos'); await elige('problemi', 'subcontratas');
-      await toca('#seguir'); await elige('ruolo', 'titular'); pasos.segundo = foto();
+      await toca('#seguir'); await elige('gestione', 'programa'); await elige('ruolo', 'titular'); pasos.segundo = foto();
       rellena('marta.prueba@example.com'); await envia();
     },
     ninguna: async function(){ await toca('#empezar'); await elige('lavoratori', 'menos_10'); await toca('#seguir'); },
     historial: async function(){   /* il tasto «indietro» del telefono: un passo indietro, risposte intatte */
-      await toca('#empezar'); await elige('lavoratori', 'mas_100'); await elige('problemi', 'gastos'); await toca('#seguir'); pasos.papel = foto();
+      await toca('#empezar'); await elige('lavoratori', 'mas_100'); await elige('problemi', 'gastos'); await toca('#seguir'); await elige('gestione', 'papel'); pasos.papel = foto();
+      history.back(); await espera(300); pasos.gestion = foto();
       history.back(); await espera(300); pasos.problemas = foto();
       history.back(); await espera(300); pasos.personas = foto();
     },
@@ -118,7 +139,8 @@ GUIDA = """<script>(async function(){
     ver_personas: async function(){ await toca('#empezar'); },
     ver_problemas: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); },
     ver_cuarta: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); await elige('problemi', 'facturas'); await elige('problemi', 'gastos'); },
-    ver_papel: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); await toca('#seguir'); },
+    ver_gestion: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); await toca('#seguir'); },
+    ver_papel: async function(){ await hastaPapel(['documentos', 'presupuestos']); },
     ver_resultado: async function(){ await hastaResultado(['documentos', 'presupuestos']); },
     ver_error: async function(){ await hastaResultado(['documentos', 'presupuestos']); metti('f-contacto', '612 34'); $('#dx button[type=submit]').click(); await espera(200); },
     ver_no_enviado: async function(){ await hastaResultado(['documentos', 'presupuestos']); rellena(); await envia(); },
@@ -164,7 +186,7 @@ class Mano(http.server.SimpleHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(u.query)
         if u.path == '/__cornice':
-            giri = 20 if 'prova=csp' in q['u'][0] else 110  # «csp» non dà mai esito: basta sapere che lo script è partito
+            giri = 20 if 'prova=csp' in q['u'][0] else 130  # «csp» non dà mai esito: basta sapere che lo script è partito
             self.manda((CORNICE % (escape(q['u'][0], quote=True), int(q['w'][0]), int(q['h'][0]), giri)).encode('utf-8'), 'text/html')
             return
         f = os.path.normpath(os.path.join(SITE, urllib.parse.unquote(u.path).lstrip('/')))
@@ -181,7 +203,7 @@ class Mano(http.server.SimpleHTTPRequestHandler):
             if q['prova'][0] != 'csp':  # «csp»: pagina com'è (solo l'indirizzo cambiato), per provare che lo script parte con la sua regola
                 h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', h)
                 h = h.replace('<head>', '<head>' + FINTA % (json.dumps(q.get('modo', ['200'])[0]), json.dumps(q.get('eventi', [''])[0])), 1)
-                h = h.replace('</body>', GUIDA % (json.dumps(q['prova'][0]), 'true' if 'foto' in q else 'false') + '</body>', 1)
+                h = h.replace('</body>', GUIDA % (json.dumps(q['prova'][0]), 'true' if 'foto' in q else 'false', json.dumps(q.get('contacto', [''])[0])) + '</body>', 1)
             dati = h.encode('utf-8')
         self.manda(dati, self.guess_type(f))
 
@@ -190,21 +212,21 @@ def chrome(browser, args, url):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profilo:
         try:
             return subprocess.run([browser, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--disable-extensions',
-                                   '--force-device-scale-factor=1', '--virtual-time-budget=15000', f'--user-data-dir={profilo}'] + args + [url],
+                                   '--force-device-scale-factor=1', '--virtual-time-budget=18000', f'--user-data-dir={profilo}'] + args + [url],
                                   capture_output=True, timeout=90).stdout.decode('utf-8', 'replace')
         except subprocess.TimeoutExpired:  # pagina che non finisce mai (per esempio se esce dalla cornice): vale come «nessun esito»
             return ''
 
 
-def cornice(base, gancio, prova, modo, largo, alto, extra=''):
-    u = f'/es/diagnostico/{PAGINE[gancio]}/?prova={prova}&modo={modo}{extra}'
+def cornice(base, pagina, prova, modo, largo, alto, extra=''):
+    u = f'{PAGINE[pagina]}?prova={prova}&modo={modo}{extra}'
     return f'{base}/__cornice?w={largo}&h={alto}&u=' + urllib.parse.quote(u, safe='')
 
 
-def esito(browser, base, gancio, prova, modo='200', largo=TELEFONO[0], alto=TELEFONO[1], extra=''):
+def esito(browser, base, pagina, prova, modo='200', largo=TELEFONO[0], alto=TELEFONO[1], extra=''):
     """Apre la pagina in una cornice `largo`×`alto`: restituisce {'esito': …, 'js': …, 'alto': …}, o None se non risponde."""
     for _ in range(3):  # con più Chrome aperti insieme ogni tanto uno non risponde: si riprova
-        dom = chrome(browser, ['--dump-dom', '--window-size=1300,900'], cornice(base, gancio, prova, modo, largo, alto, extra))
+        dom = chrome(browser, ['--dump-dom', '--window-size=1300,900'], cornice(base, pagina, prova, modo, largo, alto, extra))
         m = re.search(r'<pre id="__esito_cornice"[^>]*>(.*?)</pre>', dom, re.S)
         if m:
             return json.loads(unescape(m.group(1)))
@@ -219,18 +241,24 @@ def prove(browser, base):
             fail.append(msg)
 
     MODI_FALLITI = ('rete', '400', '429', '500', '502')
-    casi = {
-        'carica': ('g1', 'carica'), 'camino': ('g1', 'camino'), 'cambia': ('g2', 'cambia'), 'ninguna': ('g1', 'ninguna'), 'historial': ('g1', 'historial'),
-        'vuoto': ('g1', 'vuoto'), 'campo': ('g1', 'campo'), 'attesa': ('g1', 'invia', 'attesa'),
-        'eventi_rotti': ('g1', 'invia', '200', TELEFONO[0], TELEFONO[1], '&eventi=rotti'), 'eventi_500': ('g1', 'invia', '200', TELEFONO[0], TELEFONO[1], '&eventi=500'),
-        'g2_camino': ('g2', 'camino'),
-    }
-    casi.update({'fallito_' + m: ('g1', 'invia', m) for m in MODI_FALLITI})
-    larghezze = {(g, w, x): (g, 'ver_resultado', '200', w, 900, x) for g in PAGINE for w, x in ((320, ''), (1280, ''), (320, '&senzafont=1'), (375, '&senzafont=1'))}
+    TEL, CASA = TELEFONO
+    casi = {('camino', p): (p, 'camino') for p in PAGINE}  # tutto il percorso, su tutte e quattro le pagine
+    casi.update({
+        'carica': ('it_g1', 'carica'), 'cambia': ('es_g2', 'cambia'), 'cambia_it': ('it_g2', 'cambia'), 'ninguna': ('it_g1', 'ninguna'), 'historial': ('it_g2', 'historial'),
+        'vuoto': ('it_g1', 'vuoto'), 'campo': ('it_g1', 'campo'), 'campo_es': ('es_g1', 'campo'), 'attesa': ('it_g1', 'invia', 'attesa'), 'attesa_es': ('es_g1', 'invia', 'attesa'),
+        'eventi_rotti': ('es_g1', 'invia', '200', TEL, CASA, '&eventi=rotti'), 'eventi_500': ('it_g1', 'invia', '200', TEL, CASA, '&eventi=500'),
+        # telefoni scritti come si scrivono in Italia e in Spagna
+        'tel_it_prefisso': ('it_g1', 'invia', '200', TEL, CASA, '&contacto=' + urllib.parse.quote('+39 333 123 4567')),
+        'tel_it': ('it_g1', 'invia', '200', TEL, CASA, '&contacto=' + urllib.parse.quote('333 1234567')),
+        'tel_es': ('es_g1', 'invia', '200', TEL, CASA, '&contacto=' + urllib.parse.quote('612 345 678')),
+    })
+    casi.update({'fallito_' + m: ('it_g1', 'invia', m) for m in MODI_FALLITI})
+    larghezze = {(p, w, x): (p, 'ver_resultado', '200', w, 900, x) for p in PAGINE for w, x in ((320, ''), (1280, ''), (320, '&senzafont=1'), (375, '&senzafont=1'))}
     with ThreadPoolExecutor(4) as ex:
         R = dict(zip(casi, ex.map(lambda c: esito(browser, base, *c), casi.values())))
         L = dict(zip(larghezze, ex.map(lambda c: esito(browser, base, *c), larghezze.values())))
-        csp = ex.submit(esito, browser, base, 'g1', 'csp').result()
+        csp = {p: ex.submit(esito, browser, base, p, 'csp') for p in ('it_g1', 'es_g2')}
+        csp = {p: v.result() for p, v in csp.items()}
     for c, r in R.items():
         check(r and r['esito'], f'{c}: la pagina non ha dato esito')
         check(not (r and r['esito'] and r['esito'].get('errore')), f'{c}: la prova si è fermata: {r and r["esito"] and r["esito"].get("errore")}')
@@ -250,113 +278,127 @@ def prove(browser, base):
     check(f['paso'] == '0' and f['pantallas'] == ['s-inicio'] and not f['atras'] and not f['progreso'], f'all\'inizio si vede solo l\'apertura: {f["pantallas"]}, passo {f["paso"]}')
     check(f['fuoco'] != 't-inicio', 'al caricamento il fuoco non si sposta')
 
-    # --- tutto il percorso, con ritorno indietro
-    r, p = R['camino'], R['camino']['pasos']
-    for nome, s in list(p.items()) + [('fin', r['fin'])] + [('g2 ' + k, v) for k, v in R['g2_camino']['pasos'].items()]:
-        check(s['alto'] <= s['ventana'] and s['ventana'] == TELEFONO[1], f'«{nome}»: su un telefono {TELEFONO[0]}×{TELEFONO[1]} la schermata è alta {s["alto"]} px, bisogna scorrere')
-        check(not s['largo'], f'«{nome}»: la pagina scorre in orizzontale')
-        check(len(s['pantallas']) == 1, f'«{nome}»: si deve vedere una schermata alla volta, non {s["pantallas"]}')
-        check(s['h1'], f'«{nome}»: il titolo della pagina deve restare per i lettori di schermo anche quando non si vede')
-    attesi = [('personas', '1', 's-personas', 't-personas', 'Pregunta 1 de 3'), ('problemas0', '2', 's-problemas', 't-problemas', 'Pregunta 2 de 3'),
-              ('papel', '3', 's-papel', 't-papel', 'Pregunta 3 de 3'), ('resultado', '4', 's-resultado', 't-resultado', 'Resultado')]
-    for nome, paso, schermata, titolo, progresso in attesi:
-        s = p[nome]
-        check((s['paso'], s['pantallas'], s['fuoco'], s['progreso'], s['atras']) == (paso, [schermata], titolo, progresso, True),
-              f'«{nome}»: atteso passo {paso}, {schermata}, fuoco su {titolo}, «{progresso}»; trovato {s["paso"]}, {s["pantallas"]}, {s["fuoco"]}, «{s["progreso"]}»')
-    tre = ['lavoratori:10_100', 'problemi:documentos', 'problemi:presupuestos', 'problemi:planificacion']
-    check(p['problemas0']['pulsados'] == ['lavoratori:10_100'] and not p['problemas0']['aviso'], f'passo 2 appena aperto: {p["problemas0"]["pulsados"]}')
-    check(p['problemas3']['pulsados'] == tre and not p['problemas3']['aviso'], f'tre scelte: {p["problemas3"]["pulsados"]}, avviso «{p["problemas3"]["aviso"]}»')
-    check(p['problemas4']['pulsados'] == tre and p['problemas4']['aviso'].startswith('Elige hasta tres') and p['problemas4']['paso'] == '2',
-          f'quarta scelta: non si seleziona e compare «Elige hasta tres»; trovato {p["problemas4"]["pulsados"]}, «{p["problemas4"]["aviso"]}»')
-    s = p['resultado']
-    check(s['resultado'] == 'Tu empresa necesita cinco módulos, no los nueve.', f'frase del risultato: «{s["resultado"]}»')
-    check(s['modulos'] == ['A:si', 'B:si', 'H:si', 'C:no', 'D:si', 'E:si', 'G:no', 'F:no', 'X:luego'], f'moduli accesi: {s["modulos"]}')
-    check(s['textoModulos'].count('por ahora no') == 3 and s['textoModulos'].count('se añade después') == 1, f'moduli spenti: «{s["textoModulos"]}»')
-    quattro = tre + ['ruolo:encargado']
-    for nome, paso, titolo in (('vuelta_papel', '3', 't-papel'), ('vuelta_problemas', '2', 't-problemas'), ('vuelta_personas', '1', 't-personas'), ('vuelta_inicio', '0', 't-inicio')):
-        s = p[nome]
-        check(s['paso'] == paso and s['fuoco'] == titolo, f'«{nome}»: atteso passo {paso} con fuoco su {titolo}, trovato {s["paso"]} e {s["fuoco"]}')
-        check(s['pulsados'] == quattro, f'«{nome}»: tornando indietro le risposte si sono perse: {s["pulsados"]}')
-    check(not p['vuelta_inicio']['atras'] and p['vuelta_inicio']['pantallas'] == ['s-inicio'], 'tornati all\'apertura: niente tasto indietro')
-    check(p['resultado2']['paso'] == '4' and p['resultado2']['modulos'] == p['resultado']['modulos'], 'rifatto il percorso: stesso risultato')
-    check(eventi(r) == ev('g1', 'visita', 'test_iniciado', 'modulo_iniziato'), f'eventi (ognuno una volta sola): {eventi(r)}')
-    corpo_test = {'gancio': 'g1', 'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos', 'presupuestos', 'planificacion']}
-    check(test(r) == [corpo_test], f'il test finito si manda una volta sola per visita, anche rifacendolo: {test(r)}')
-    check(len(lead(r)) == 1, f'doppio tocco: deve partire un solo contatto, partiti {len(lead(r))}')
-    if lead(r):
-        c = lead(r)[0]
-        check(c['metodo'] == 'POST' and c['tipo'] == 'application/json', f'chiamata sbagliata: {c}')
-        check(c['corpo'] == {'nome': 'Marta Prueba', 'telefono': '+34 600 00 00 00', 'ruolo': 'encargado', 'lavoratori': '10_100', 'gancio': 'g1', 'origine': 'pagina',
-                             'lingua': 'es', 'consenso': True, 'problemi': ['documentos', 'presupuestos', 'planificacion']}, f'dati inviati: {c["corpo"]}')
-    f = r['fin']
-    check((f['paso'], f['pantallas'], f['fuoco'], f['atras']) == ('5', ['s-gracias'], 't-gracias', False), f'dopo l\'invio riuscito: solo «Gracias» ({f["pantallas"]}, fuoco {f["fuoco"]})')
-    check(all(c['u'].startswith(MORTO + '/api/campagna') for c in r['chiamate']), 'chiamata a un indirizzo non previsto')
+    # --- tutto il percorso, con ritorno indietro, su ognuna delle quattro pagine
+    for pagina in PAGINE:
+        lingua, g = pagina.split('_')
+        T, r, p = TXT[lingua], R[('camino', pagina)], R[('camino', pagina)]['pasos']
+        for nome, s in list(p.items()) + [('fin', r['fin'])]:
+            check(s['alto'] <= s['ventana'] and s['ventana'] == CASA, f'{pagina} «{nome}»: su un telefono {TEL}×{CASA} la schermata è alta {s["alto"]} px, bisogna scorrere')
+            check(not s['largo'], f'{pagina} «{nome}»: la pagina scorre in orizzontale')
+            check(len(s['pantallas']) == 1, f'{pagina} «{nome}»: si deve vedere una schermata alla volta, non {s["pantallas"]}')
+            check(s['h1'], f'{pagina} «{nome}»: il titolo della pagina deve restare per i lettori di schermo anche quando non si vede')
+        attesi = [('personas', '1', 's-personas', 't-personas', T['domanda'].format(n=1), 1), ('problemas0', '2', 's-problemas', 't-problemas', T['domanda'].format(n=2), 2),
+                  ('gestion', '3', 's-gestion', 't-gestion', T['domanda'].format(n=3), 3), ('papel', '4', 's-papel', 't-papel', T['domanda'].format(n=4), 4),
+                  ('resultado', '5', 's-resultado', 't-resultado', T['risultato'], 4)]
+        for nome, paso, schermata, titolo, progresso, tratti in attesi:
+            s = p[nome]
+            check((s['paso'], s['pantallas'], s['fuoco'], s['progreso'], s['atras'], s['tramos']) == (paso, [schermata], titolo, progresso, True, tratti),
+                  f'{pagina} «{nome}»: atteso passo {paso}, {schermata}, fuoco su {titolo}, «{progresso}», {tratti} tratti; trovato {s["paso"]}, {s["pantallas"]}, {s["fuoco"]}, «{s["progreso"]}», {s["tramos"]}')
+        tre = ['lavoratori:10_100', 'problemi:documentos', 'problemi:presupuestos', 'problemi:planificacion']
+        check(p['problemas0']['pulsados'] == ['lavoratori:10_100'] and not p['problemas0']['aviso'], f'{pagina}: passo 2 appena aperto: {p["problemas0"]["pulsados"]}')
+        check(p['problemas3']['pulsados'] == tre and not p['problemas3']['aviso'], f'{pagina}: tre scelte: {p["problemas3"]["pulsados"]}, avviso «{p["problemas3"]["aviso"]}»')
+        check(p['problemas4']['pulsados'] == tre and p['problemas4']['aviso'].startswith(T['massimo']) and p['problemas4']['paso'] == '2',
+              f'{pagina}: la quarta scelta non si seleziona e compare «{T["massimo"]}»; trovato {p["problemas4"]["pulsados"]}, «{p["problemas4"]["aviso"]}»')
+        s = p['resultado']
+        check(s['resultado'] == T['frase'][5], f'{pagina}: frase del risultato: «{s["resultado"]}»')
+        check(s['modulos'] == ['A:si', 'B:si', 'H:si', 'C:no', 'D:si', 'E:si', 'G:no', 'F:no', 'X:luego'], f'{pagina}: moduli accesi: {s["modulos"]}')
+        check(s['textoModulos'].count(T['no']) == 3 and s['textoModulos'].count(T['dopo']) == 1, f'{pagina}: moduli spenti: «{s["textoModulos"]}»')
+        check(not s['rotos'], f'{pagina}: il nome di un modulo esce dalla sua casella: {s["rotos"]}')
+        cinque = tre + ['gestione:excel_whatsapp', 'ruolo:encargado']
+        for nome, paso, titolo in (('vuelta_papel', '4', 't-papel'), ('vuelta_gestion', '3', 't-gestion'), ('vuelta_problemas', '2', 't-problemas'),
+                                   ('vuelta_personas', '1', 't-personas'), ('vuelta_inicio', '0', 't-inicio')):
+            s = p[nome]
+            check(s['paso'] == paso and s['fuoco'] == titolo, f'{pagina} «{nome}»: atteso passo {paso} con fuoco su {titolo}, trovato {s["paso"]} e {s["fuoco"]}')
+            check(s['pulsados'] == cinque, f'{pagina} «{nome}»: tornando indietro le risposte si sono perse: {s["pulsados"]}')
+        check(not p['vuelta_inicio']['atras'] and p['vuelta_inicio']['pantallas'] == ['s-inicio'], f'{pagina}: tornati all\'apertura, niente tasto indietro')
+        check(p['resultado2']['paso'] == '5' and p['resultado2']['modulos'] == p['resultado']['modulos'], f'{pagina}: rifatto il percorso, stesso risultato')
+        check(eventi(r) == ev(g, 'visita', 'test_iniciado', 'modulo_iniziato'), f'{pagina}: eventi (ognuno una volta sola): {eventi(r)}')
+        risposte = {'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos', 'presupuestos', 'planificacion'], 'gestione': 'excel_whatsapp'}
+        check(test(r) == [dict(risposte, gancio=g)], f'{pagina}: il test finito si manda una volta sola per visita, anche rifacendolo: {test(r)}')
+        check(len(lead(r)) == 1, f'{pagina}: doppio tocco, deve partire un solo contatto, partiti {len(lead(r))}')
+        if lead(r):
+            c = lead(r)[0]
+            check(c['metodo'] == 'POST' and c['tipo'] == 'application/json', f'{pagina}: chiamata sbagliata: {c}')
+            check(c['corpo'] == dict(risposte, nome='Marta Prueba', telefono='+34 600 00 00 00', gancio=g, origine='pagina', lingua=lingua, consenso=True), f'{pagina}: dati inviati: {c["corpo"]}')
+        f = r['fin']
+        check((f['paso'], f['pantallas'], f['fuoco'], f['atras']) == ('6', ['s-gracias'], 't-gracias', False), f'{pagina}: dopo l\'invio riuscito si vede solo il ringraziamento ({f["pantallas"]}, fuoco {f["fuoco"]})')
+        check(all(c['u'].startswith(MORTO + '/api/campagna') for c in r['chiamate']), f'{pagina}: chiamata a un indirizzo non previsto')
 
-    # --- rifare il test con altre risposte (pagina g2, contatto con il correo)
-    r, p = R['cambia'], R['cambia']['pasos']
-    check(p['primero']['resultado'] == 'Tu empresa necesita un módulo, no los nueve.' and p['primero']['modulos'][0] == 'A:si', f'un solo modulo: «{p["primero"]["resultado"]}»')
-    check(p['segundo']['resultado'] == 'Tu empresa necesita dos módulos, no los nueve.' and [m for m in p['segundo']['modulos'] if m.endswith(':si')] == ['G:si', 'F:si'],
-          f'risposte cambiate: «{p["segundo"]["resultado"]}», {p["segundo"]["modulos"]}')
-    check(test(r) == [{'gancio': 'g2', 'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos']}], f'g2: il test si conta una volta sola, con le prime risposte: {test(r)}')
-    check(len(lead(r)) == 1 and lead(r)[0]['corpo'] == {'nome': 'Marta Prueba', 'email': 'marta.prueba@example.com', 'ruolo': 'titular', 'lavoratori': '10_100', 'gancio': 'g2',
-                                                         'origine': 'pagina', 'lingua': 'es', 'consenso': True, 'problemi': ['subcontratas', 'gastos']},
-          f'g2: il contatto porta le risposte ultime e il correo: {[c["corpo"] for c in lead(r)]}')
-    check(eventi(r)[0] == {'gancio': 'g2', 'evento': 'visita'} and r['fin']['pantallas'] == ['s-gracias'], 'g2: gancio sbagliato o percorso non finito')
+    # --- rifare il test con altre risposte (pagine g2, contatto con l'email)
+    for nome, lingua in (('cambia', 'es'), ('cambia_it', 'it')):
+        T, r, p = TXT[lingua], R[nome], R[nome]['pasos']
+        check(p['primero']['resultado'] == T['frase'][1] and p['primero']['modulos'][0] == 'A:si', f'{nome}: un solo modulo: «{p["primero"]["resultado"]}»')
+        check(p['segundo']['resultado'] == T['frase'][2] and [m for m in p['segundo']['modulos'] if m.endswith(':si')] == ['G:si', 'F:si'], f'{nome}: risposte cambiate: «{p["segundo"]["resultado"]}», {p["segundo"]["modulos"]}')
+        check(test(r) == [{'gancio': 'g2', 'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos'], 'gestione': 'excel_whatsapp'}], f'{nome}: il test si conta una volta sola, con le prime risposte: {test(r)}')
+        check(len(lead(r)) == 1 and lead(r)[0]['corpo'] == {'nome': 'Marta Prueba', 'email': 'marta.prueba@example.com', 'ruolo': 'titular', 'lavoratori': '10_100', 'gancio': 'g2', 'origine': 'pagina',
+                                                             'lingua': lingua, 'consenso': True, 'problemi': ['subcontratas', 'gastos'], 'gestione': 'programa'},
+              f'{nome}: il contatto porta le risposte ultime e l\'email: {[c["corpo"] for c in lead(r)]}')
+        check(eventi(r)[0] == {'gancio': 'g2', 'evento': 'visita'} and r['fin']['pantallas'] == ['s-gracias'], f'{nome}: gancio sbagliato o percorso non finito')
 
     # --- nessuna scelta al passo 2
     f = R['ninguna']['fin']
-    check(f['paso'] == '2' and f['aviso'] == 'Marca al menos una.' and not test(R['ninguna']), f'senza scelte non si va avanti: passo {f["paso"]}, «{f["aviso"]}»')
+    check(f['paso'] == '2' and f['aviso'] == TXT['it']['almeno'] and not test(R['ninguna']), f'senza scelte non si va avanti: passo {f["paso"]}, «{f["aviso"]}»')
 
     # --- tasto «indietro» del telefono
     p = R['historial']['pasos']
-    check(p['papel']['paso'] == '3' and p['problemas']['paso'] == '2' and p['personas']['paso'] == '1', f'indietro del telefono: passi {p["papel"]["paso"]}, {p["problemas"]["paso"]}, {p["personas"]["paso"]}')
-    check(p['personas']['pulsados'] == ['lavoratori:mas_100', 'problemi:gastos'] and p['personas']['fuoco'] == 't-personas', f'indietro del telefono: risposte {p["personas"]["pulsados"]}')
+    check([p[k]['paso'] for k in ('papel', 'gestion', 'problemas', 'personas')] == ['4', '3', '2', '1'], f'indietro del telefono: passi {[p[k]["paso"] for k in ("papel", "gestion", "problemas", "personas")]}')
+    check(p['personas']['pulsados'] == ['lavoratori:mas_100', 'problemi:gastos', 'gestione:papel'] and p['personas']['fuoco'] == 't-personas', f'indietro del telefono: risposte {p["personas"]["pulsados"]}')
 
     # --- contatto: errori di campo
     r, f = R['vuoto'], R['vuoto']['fin']
     check(not lead(r), 'contatto vuoto: non deve partire nessun contatto')
     check(f['errori'] == ['e-nome', 'e-contacto', 'e-consenso'] and f['fuoco'] == 'f-nome' and 'f-nome' in f['nonValidi'], f'contatto vuoto: errori {f["errori"]}, fuoco {f["fuoco"]}')
-    check(f['stato'] == 'Revisa los campos marcados.' and f['paso'] == '4' and not f['tasto']['spento'], f'contatto vuoto: stato «{f["stato"]}»')
+    check(f['stato'] == TXT['it']['controlla'] and f['paso'] == '5' and not f['tasto']['spento'], f'contatto vuoto: stato «{f["stato"]}»')
     check(eventi(r) == ev('g1', 'visita', 'test_iniciado'), f'toccare solo il tasto non conta come modulo iniziato: {eventi(r)}')
-    r = R['campo']
-    check(not lead(r), 'telefono corto o correo sbagliato: non parte nulla')
-    check(r['pasos']['telefono']['errori'] == ['e-contacto'] and 'teléfono' in r['pasos']['telefono']['textoErrori'][0] and r['pasos']['telefono']['fuoco'] == 'f-contacto',
-          f'telefono corto: {r["pasos"]["telefono"]["textoErrori"]}')
-    check(r['fin']['errori'] == ['e-contacto'] and 'correo' in r['fin']['textoErrori'][0], f'correo sbagliato: {r["fin"]["textoErrori"]}')
-    check(eventi(r) == ev('g1', 'visita', 'test_iniciado', 'modulo_iniziato'), f'«modulo_iniziato» una volta sola: {eventi(r)}')
+    for nome, lingua in (('campo', 'it'), ('campo_es', 'es')):
+        r, T = R[nome], TXT[lingua]
+        check(not lead(r), f'{nome}: telefono corto o email sbagliata, non parte nulla')
+        check(r['pasos']['telefono']['errori'] == ['e-contacto'] and T['telefono'] in r['pasos']['telefono']['textoErrori'][0] and r['pasos']['telefono']['fuoco'] == 'f-contacto',
+              f'{nome}: telefono corto: {r["pasos"]["telefono"]["textoErrori"]}')
+        check(r['fin']['errori'] == ['e-contacto'] and T['email'] in r['fin']['textoErrori'][0], f'{nome}: email sbagliata: {r["fin"]["textoErrori"]}')
+        check(eventi(r) == ev('g1', 'visita', 'test_iniciado', 'modulo_iniziato'), f'{nome}: «modulo_iniziato» una volta sola: {eventi(r)}')
+
+    # --- telefoni italiani e spagnoli, scritti come vengono
+    for nome, numero in (('tel_it_prefisso', '+39 333 123 4567'), ('tel_it', '333 1234567'), ('tel_es', '612 345 678')):
+        r = R[nome]
+        check(len(lead(r)) == 1 and lead(r)[0]['corpo'].get('telefono') == numero and r['fin']['pantallas'] == ['s-gracias'], f'{nome}: il numero «{numero}» deve essere accettato ({r["fin"]["textoErrori"]})')
 
     # --- invio in corso, invio non riuscito
-    r, f = R['attesa'], R['attesa']['fin']
-    check(len(lead(r)) == 1 and f['tasto'] == {'spento': True, 'testo': 'Enviando…'} and f['stato'] == 'Enviando…', f'invio in corso: tasto {f["tasto"]}, stato «{f["stato"]}»')
-    check(f['paso'] == '4' and not f['fallito'], 'invio in corso: resta il risultato')
-    check(R['attesa']['pasos']['resultado']['resultado'] == 'Tu empresa necesita tres módulos, no los nueve.', 'documentos + presupuestos = tre moduli')
+    for nome, lingua in (('attesa', 'it'), ('attesa_es', 'es')):
+        r, f, T = R[nome], R[nome]['fin'], TXT[lingua]
+        check(len(lead(r)) == 1 and f['tasto'] == {'spento': True, 'testo': T['invio']} and f['stato'] == T['invio'], f'{nome}: invio in corso, tasto {f["tasto"]}, stato «{f["stato"]}»')
+        check(f['paso'] == '5' and not f['fallito'], f'{nome}: invio in corso, resta il risultato')
+        check(r['pasos']['resultado']['resultado'] == T['frase'][3], f'{nome}: documenti + preventivi = tre moduli ({r["pasos"]["resultado"]["resultado"]})')
     for modo in MODI_FALLITI:
         r, f = R['fallito_' + modo], R['fallito_' + modo]['fin']
         check(len(lead(r)) == 1, f'{modo}: un solo tentativo, partiti {len(lead(r))}')
-        check(f['fallito'] and f['paso'] == '4' and f['pantallas'] == ['s-resultado'], f'{modo}: deve comparire l\'avviso e restare il risultato')
+        check(f['fallito'] and f['paso'] == '5' and f['pantallas'] == ['s-resultado'], f'{modo}: deve comparire l\'avviso e restare il risultato')
         check(f['valori'] == {'nome': 'Marta Prueba', 'contacto': '+34 600 00 00 00', 'consenso': True}, f'{modo}: il modulo ha perso i dati: {f["valori"]}')
-        check(f['tasto'] == {'spento': False, 'testo': 'Pedir el diagnóstico'} and f['fuoco'] == 'fallo', f'{modo}: tasto {f["tasto"]}, fuoco {f["fuoco"]}')
+        check(f['tasto'] == {'spento': False, 'testo': TXT['it']['tasto']} and f['fuoco'] == 'fallo', f'{modo}: tasto {f["tasto"]}, fuoco {f["fuoco"]}')
     check(R['fallito_400']['fin']['pista'] and R['fallito_429']['fin']['pista'] and not R['fallito_rete']['fin']['pista'] and not R['fallito_502']['fin']['pista'], 'la riga di aiuto compare solo per 400 e 429')
 
     # --- eventi e test che falliscono: l'utente non vede nulla e arriva in fondo
     for nome in ('eventi_rotti', 'eventi_500'):
         r = R[nome]
         s = r['pasos']['resultado']
-        check(s['paso'] == '4' and not s['fallito'] and not s['errori'] and not s['aviso'] and not s['stato'], f'{nome}: un errore di evento o di test non si mostra mai')
+        check(s['paso'] == '5' and not s['fallito'] and not s['errori'] and not s['aviso'] and not s['stato'], f'{nome}: un errore di evento o di test non si mostra mai')
         check(r['fin']['pantallas'] == ['s-gracias'] and len(lead(r)) == 1 and len(test(r)) == 1, f'{nome}: il percorso deve finire lo stesso ({r["fin"]["pantallas"]})')
 
     # --- larghezze e caratteri di riserva; pagina com'è, con la sua Content-Security-Policy
-    for (g, w, x), a in L.items():
-        check(a and a['esito'] and not a['esito']['fin']['largo'] and a['esito']['fin']['paso'] == '4', f'{g}: a {w} px{" senza i caratteri del sito" if x else ""} la pagina scorre in orizzontale o non risponde')
-    check(csp and csp['js'], 'con la Content-Security-Policy lo script della pagina non parte')
+    for (p, w, x), a in L.items():
+        check(a and a['esito'] and not a['esito']['fin']['largo'] and a['esito']['fin']['paso'] == '5', f'{p}: a {w} px{" senza i caratteri del sito" if x else ""} la pagina scorre in orizzontale o non risponde')
+    for p, c in csp.items():
+        check(c and c['js'], f'{p}: con la Content-Security-Policy lo script della pagina non parte')
     return fail
 
 
-FOTO = [  # (nome file, gancio, prova, modo)
-    ('g1_1_inicio', 'g1', 'ver_inicio', '200'), ('g1_2_personas', 'g1', 'ver_personas', '200'), ('g1_3_problemas', 'g1', 'ver_problemas', '200'),
-    ('g1_3b_problemas_cuarta', 'g1', 'ver_cuarta', '200'), ('g1_4_papel', 'g1', 'ver_papel', '200'), ('g1_5_resultado', 'g1', 'ver_resultado', '200'),
-    ('g1_5b_resultado_error', 'g1', 'ver_error', '200'), ('g1_5c_resultado_no_enviado', 'g1', 'ver_no_enviado', 'rete'), ('g1_6_gracias', 'g1', 'ver_gracias', '200'),
-    ('g2_1_inicio', 'g2', 'ver_inicio', '200'), ('g2_5_resultado', 'g2', 'ver_resultado', '200'),
+FOTO = [  # (nome file, pagina, prova, modo)
+    ('it_g1_1_apertura', 'it_g1', 'ver_inicio', '200'), ('it_g1_2_persone', 'it_g1', 'ver_personas', '200'), ('it_g1_3_problemi', 'it_g1', 'ver_problemas', '200'),
+    ('it_g1_3b_problemi_quarta', 'it_g1', 'ver_cuarta', '200'), ('it_g1_4_gestione', 'it_g1', 'ver_gestion', '200'), ('it_g1_5_ruolo', 'it_g1', 'ver_papel', '200'),
+    ('it_g1_6_risultato', 'it_g1', 'ver_resultado', '200'), ('it_g1_6b_risultato_errore', 'it_g1', 'ver_error', '200'),
+    ('it_g1_6c_risultato_non_inviato', 'it_g1', 'ver_no_enviado', 'rete'), ('it_g1_7_grazie', 'it_g1', 'ver_gracias', '200'),
+    ('it_g2_1_apertura', 'it_g2', 'ver_inicio', '200'), ('it_g2_6_risultato', 'it_g2', 'ver_resultado', '200'),
+    ('es_g1_1_apertura', 'es_g1', 'ver_inicio', '200'), ('es_g1_4_gestione', 'es_g1', 'ver_gestion', '200'), ('es_g1_6_risultato', 'es_g1', 'ver_resultado', '200'),
 ]
 
 

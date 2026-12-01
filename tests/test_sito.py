@@ -65,24 +65,50 @@ for name, h in HOME.items():
     for ref in set(re.findall(r'(?:src|href)="(/assets/[^"]+)"', h)):
         check(os.path.exists(os.path.join(SITE, ref.lstrip('/'))), f'{name}: asset mancante {ref}')
 
-# --- campagna Meta Spagna (variante del 30/11/2026): due pagine con il test di un minuto, e informativa ---
-# Unica fonte di ganci e regole: PIANO.md della campagna, «Variante del 30/11/2026». Il titolo resta uguale su video, annuncio e pagina.
-import json
+# --- campagna Meta (variante del 30/11/2026 e aggiunta dell'1/12): quattro pagine con il test di un minuto, in italiano e in spagnolo ---
+# Unica fonte di ganci e regole: PIANO.md della campagna. Il titolo resta uguale su immagine o video, annuncio e pagina.
+import json, urllib.parse
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 import campagna
 
-GANCI = {
-    'documentos': ('g1', 'Un documento caducado te deja fuera de la obra.'),
-    'modulos': ('g2', 'No necesitas un ERP. Necesitas tres módulos.'),
-}
 SERVIZIO = 'https://omo-demo-lead-omo.vercel.app'
 # tabella risposta → moduli, copiata dal piano
 REGOLE_PIANO = {'documentos': ['A'], 'presupuestos': ['H', 'B'], 'facturas': ['C'], 'planificacion': ['D', 'E'], 'subcontratas': ['G'], 'gastos': ['F']}
-# nomi spagnoli dei nove moduli: quelli della pagina iniziale del Negozio OMO (omo-demo/apps/negozio-omo/src/lib/home-copy.js), nello stesso ordine
-MODULI_NEGOZIO = [('A', 'Trabajadores y seguridad'), ('B', 'Clientes'), ('H', 'Presupuestos'), ('C', 'Facturación'), ('D', 'Obras y planificación'),
-                  ('E', 'Obra'), ('G', 'Subcontratas'), ('F', 'Gastos y proveedores'), ('X', 'Asistente y avisos')]
 LAVORATORI = ['menos_10', '10_100', 'mas_100']
+GESTIONE = ['excel_whatsapp', 'programa', 'papel', 'varias']
 RUOLI = ['titular', 'documentos_prl', 'encargado', 'administracion', 'otro']
+# Per lingua: indirizzi, titoli degli annunci, nomi dei nove moduli (pagina iniziale del Negozio OMO,
+# omo-demo/apps/negozio-omo/src/lib/home-copy.js, stesso ordine) e le frasi fisse del piano.
+ATTESO = {
+    'es': {
+        'pagine': {'es/diagnostico/documentos': ('g1', 'Un documento caducado te deja fuera de la obra.'),
+                   'es/diagnostico/modulos': ('g2', 'No necesitas un ERP. Necesitas tres módulos.')},
+        'moduli': [('A', 'Trabajadores y seguridad'), ('B', 'Clientes'), ('H', 'Presupuestos'), ('C', 'Facturación'), ('D', 'Obras y planificación'),
+                   ('E', 'Obra'), ('G', 'Subcontratas'), ('F', 'Gastos y proveedores'), ('X', 'Asistente y avisos')],
+        'filtro': 'Para constructoras de 10 a 100 trabajadores', 'prova': ('Ya trabajan con nosotros', 'Ediliziacrobatica · Alsina'),
+        'puntal': 'Puntal, el sistema por módulos de OMO Agency', 'chi': ('/es/', 'Quiénes somos'), 'privacy': '/es/privacidad/',
+        'apri': 'Hacer el test de un minuto', 'quattro': 'Cuatro preguntas',
+        'domande': ['¿Cuántas personas trabajan en tu empresa?', '¿Qué te hace perder más tiempo hoy?', '¿Cómo lo lleváis hoy?', '¿Cuál es tu papel?'],
+        'gestione': ['Excel y WhatsApp', 'Un programa de gestión', 'Papel y carpetas', 'Varias herramientas sueltas'],
+        'offerta': '¿Lo vemos juntos? Diagnóstico gratuito de 15 minutos', 'grazie': 'Gracias', 'no': 'por ahora no', 'dopo': 'se añade después',
+        'messaggi': ('Elige hasta tres', 'no los nueve', '{n} de 4'), 'cal': 'Elegir día y hora', 'fallito': 'No hemos podido enviarlo. Llámanos o escríbenos:',
+        'unite': ('15\xa0minutos', '10\xa0a\xa0100'), 'vietate': ('RGPD', 'GDPR', 'gratis'),
+    },
+    'it': {
+        'pagine': {'it/diagnosi/documenti': ('g1', 'Un documento scaduto ti lascia fuori dal cantiere.'),
+                   'it/diagnosi/moduli': ('g2', 'Non ti serve un gestionale intero. Ti servono tre moduli.')},
+        'moduli': [('A', 'Lavoratori e sicurezza'), ('B', 'Clienti'), ('H', 'Preventivi'), ('C', 'Fatturazione'), ('D', 'Cantieri e planning'),
+                   ('E', 'Cantiere'), ('G', 'Subappaltatori'), ('F', 'Spese e fornitori'), ('X', 'Assistente e avvisi')],
+        'filtro': 'Per imprese edili da 10 a 100 dipendenti', 'prova': ('Lavorano già con noi', 'Ediliziacrobatica · Alsina'),
+        'puntal': 'Puntal, il sistema a moduli di OMO Agency', 'chi': ('/it/', 'Chi siamo'), 'privacy': '/it/privacy/',
+        'apri': 'Fai il test di un minuto', 'quattro': 'Quattro domande',
+        'domande': ['Quante persone lavorano nella tua impresa?', 'Che cosa ti fa perdere più tempo oggi?', 'Come lo gestite oggi?', 'Qual è il tuo ruolo?'],
+        'gestione': ['Excel e WhatsApp', 'Un gestionale', 'Carta e faldoni', 'Più strumenti scollegati'],
+        'offerta': 'Lo vediamo insieme? Diagnosi gratuita di 15 minuti', 'grazie': 'Grazie', 'no': 'per ora no', 'dopo': 'si aggiunge dopo',
+        'messaggi': ('Scegline al massimo tre', 'non tutti e nove', '{n} di 4'), 'cal': 'Scegli giorno e ora', 'fallito': 'Non siamo riusciti a inviarlo. Chiamaci o scrivici:',
+        'unite': ('15\xa0minuti', '10\xa0a\xa0100'), 'vietate': ('RGPD', 'GDPR', 'gratis', 'CAE', 'Obralia', 'Nalanda', 'D.Lgs', 'decreto', "'"),  # l'apostrofo è quello tipografico (’)
+    },
+}
 
 def testo(h):
     return re.sub(r'\s+', ' ', unescape(visible(h))).strip()
@@ -92,21 +118,25 @@ def attr(tag, nome):
     return m.group(1) if m else None
 
 check(campagna.REGOLE == REGOLE_PIANO and list(campagna.REGOLE) == list(REGOLE_PIANO), 'campagna.py: la tabella risposta → moduli non coincide con quella del piano')
-check(list(campagna.MODULI) == MODULI_NEGOZIO, 'campagna.py: i nove moduli non sono quelli del Negozio OMO, nello stesso ordine')
-check(all('X' not in m for m in campagna.REGOLE.values()), 'campagna.py: il modulo X (asistente) non si accende mai')
-check([g[0] for g in campagna.GANCI] == ['g1', 'g2'], 'campagna.py: i ganci attivi sono solo g1 e g2')
+check(all('X' not in m for m in campagna.REGOLE.values()), 'campagna.py: il modulo X (assistente) non si accende mai')
+check(set(campagna.LINGUE) == set(ATTESO), f'campagna.py: le lingue delle pagine sono italiano e spagnolo, trovate {sorted(campagna.LINGUE)}')
+for l in ATTESO:
+    check(l in campagna.LINGUE and list(campagna.LINGUE[l]['moduli']) == ATTESO[l]['moduli'], f'campagna.py ({l}): i nove moduli non sono quelli del Negozio OMO, nello stesso ordine')
+check([p[2].strip('/') for p in campagna.PAGINE] == [p for l in ('es', 'it') for p in ATTESO[l]['pagine']],
+      f'campagna.py: le pagine sono quattro, due per lingua: {[p[2] for p in campagna.PAGINE]}')
 # confronto con il file del piano, quando lo si indica: PIANO_CAMPAGNA=<percorso di PIANO.md>
 if os.environ.get('PIANO_CAMPAGNA'):
     piano = open(os.environ['PIANO_CAMPAGNA'], encoding='utf-8').read()
     tabella = piano.split('Regole fisse risposta', 1)[1].split('Il modulo X', 1)[0]
     letta = {m.group(1): re.findall(r'(?:^|, )([A-Z]) ', m.group(2)) for m in re.finditer(r'^\| `(\w+)` \| (.+?) \|$', tabella, re.M)}
     check(letta == campagna.REGOLE, f'la tabella risposta → moduli di PIANO.md è diversa da quella di campagna.py: {letta}')
-for slug in ('acceso-obra', 'presupuestos'):
-    check(not os.path.exists(os.path.join(SITE, 'es', 'diagnostico', slug)), f'diagnostico/{slug}: questa pagina non si genera più')
+    check(all(f'`{v}`' in piano for v in GESTIONE), 'PIANO.md: i valori della quarta domanda non sono quelli delle pagine')
+for vecchia in ('es/diagnostico/acceso-obra', 'es/diagnostico/presupuestos', 'it/diagnosi/accesso-cantiere', 'it/diagnosi/preventivi'):
+    check(not os.path.exists(os.path.join(SITE, *vecchia.split('/'))), f'{vecchia}: questa pagina non si genera')
 
-for slug, (g, titolo) in GANCI.items():
-    n = f'diagnostico/{slug}'
-    f = os.path.join(SITE, 'es', 'diagnostico', slug, 'index.html')
+for lingua, A in ATTESO.items():
+  for n, (g, titolo) in A['pagine'].items():
+    f = os.path.join(SITE, *n.split('/'), 'index.html')
     if not os.path.exists(f):
         check(False, f'{n}: pagina non generata')
         continue
@@ -115,17 +145,20 @@ for slug, (g, titolo) in GANCI.items():
     h1 = re.findall(r'<h1[^>]*>(.*?)</h1>', h, re.S)
     check(len(h1) == 1, f'{n}: attesi 1 <h1>, trovati {len(h1)}')
     check(h1 and re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', '', h1[0]))).strip() == titolo, f'{n}: il titolo non è quello del piano')
-    check('Para constructoras de 10 a 100 trabajadores' in t, f'{n}: manca la riga filtro')
-    check(t.count('Puntal') == 1 and 'Puntal, el sistema por módulos de OMO Agency' in t, f'{n}: «Puntal» deve comparire una volta, nella frase prevista')
-    check('Ya trabajan con nosotros' in t and 'Ediliziacrobatica · Alsina' in t, f'{n}: manca la riga di prova')
-    check(re.search(r'<a [^>]*href="/es/"[^>]*>\s*Quiénes somos\s*</a>', h), f'{n}: manca il link «Quiénes somos» a /es/')
-    check(re.search(r'<a [^>]*href="/es/privacidad/"', h), f'{n}: manca il link all\'informativa')
+    check(A['filtro'] in t, f'{n}: manca la riga filtro')
+    check(t.count('Puntal') == 1 and A['puntal'] in t, f'{n}: «Puntal» deve comparire una volta, nella frase prevista')
+    check(all(x in t for x in A['prova']), f'{n}: manca la riga di prova')
+    check(re.search(r'<a [^>]*href="%s"[^>]*>\s*%s\s*</a>' % A['chi'], h), f'{n}: manca il link «{A["chi"][1]}» a {A["chi"][0]}')
+    check(re.search(r'<a [^>]*href="%s"' % A['privacy'], h), f'{n}: manca il link all\'informativa')
     check('<meta name="robots" content="noindex">' in h, f'{n}: manca noindex')
-    check(re.search(r'<html[^>]*\slang="es"', h), f'{n}: manca lang="es"')
+    check(re.search(r'<html[^>]*\slang="%s"' % lingua, h), f'{n}: manca lang="{lingua}"')
+    altra = ATTESO['it' if lingua == 'es' else 'es']
+    check(not any(x in t for x in (altra['apri'], altra['offerta'], altra['filtro'], altra['fallito'])) and not any(x in t for _, x in altra['moduli'] if x not in dict(A['moduli']).values()),
+          f'{n}: nella pagina sono rimasti testi dell\'altra lingua')
     # regole della campagna: niente prezzi, niente tracciamento, niente risorse da altri domini, niente memoria nel browser
     for bad in ('€', '&euro;', 'fbq', 'connect.facebook.net', 'googletagmanager', 'googleapis', 'gstatic', 'cdnjs', 'localStorage', 'sessionStorage', 'document.cookie', '{{'):
         check(bad not in h, f'{n}: contiene «{bad}»')
-    for bad in ('—', '!', '¡', 'RGPD', 'GDPR', 'gratis'):
+    for bad in ('—', '!', '¡') + A['vietate']:
         check(bad not in t, f'{n}: nel testo compare «{bad}»')
     check(not re.search(r'<script[^>]*\ssrc=', h), f'{n}: script esterno al documento')
     check(not re.search(r'<(?:iframe|video|audio|object|embed)\b', h), f'{n}: contenuto incorporato')
@@ -149,49 +182,52 @@ for slug, (g, titolo) in GANCI.items():
     if not mtag:
         continue
     mtag = mtag.group(0)
-    check(attr(mtag, 'data-gancio') == g, f'{n}: etichetta del gancio sbagliata')
+    check(attr(mtag, 'data-gancio') == g and attr(mtag, 'data-lingua') == lingua, f'{n}: gancio o lingua sbagliati nei dati della pagina')
     check(attr(mtag, 'data-api') == SERVIZIO, f'{n}: indirizzo del servizio contatti sbagliato')
     check(attr(mtag, 'data-paso') == '0', f'{n}: il test deve partire dalla schermata di apertura')
     messaggi = unescape(attr(mtag, 'data-textos') or '')
-    check(messaggi.startswith('{') and not any(bad in messaggi for bad in ('—', '!', '¡', '€')), f'{n}: messaggi del test mancanti o con caratteri non ammessi')
-    check('Elige hasta tres' in messaggi and 'no los nueve' in messaggi, f'{n}: mancano «Elige hasta tres» o la frase del risultato')
+    check(messaggi.startswith('{') and not any(bad in messaggi for bad in ('—', '!', '¡', '€', "'")), f'{n}: messaggi del test mancanti o con caratteri non ammessi')
+    check(all(x in messaggi for x in A['messaggi']), f'{n}: nei messaggi mancano {[x for x in A["messaggi"] if x not in messaggi]}')
     try:
         regole = json.loads(unescape(attr(mtag, 'data-reglas') or ''))
     except ValueError:
         regole = None
     check(regole == campagna.REGOLE, f'{n}: le regole arrivate alla pagina non sono quelle di campagna.py')
 
-    # sei schermate, una alla volta: all'inizio si vede solo l'apertura
+    # sette schermate, una alla volta: all'inizio si vede solo l'apertura
     schermate = re.findall(r'<section\b[^>]*class="pantalla"[^>]*>', h)
-    check([attr(s, 'id') for s in schermate] == ['s-inicio', 's-personas', 's-problemas', 's-papel', 's-resultado', 's-gracias'], f'{n}: attese sei schermate, trovate {[attr(s, "id") for s in schermate]}')
+    check([attr(s, 'id') for s in schermate] == ['s-inicio', 's-personas', 's-problemas', 's-gestion', 's-papel', 's-resultado', 's-gracias'], f'{n}: attese sette schermate, trovate {[attr(s, "id") for s in schermate]}')
     check(all((' hidden' in s) == (attr(s, 'id') != 's-inicio') for s in schermate), f'{n}: all\'inizio si deve vedere solo l\'apertura')
-    for tid in ('t-inicio', 't-personas', 't-problemas', 't-papel', 't-resultado', 't-gracias'):
+    for tid in ('t-inicio', 't-personas', 't-problemas', 't-gestion', 't-papel', 't-resultado', 't-gracias'):
         tt = re.search(r'<h[12]\b[^>]*\bid="%s"[^>]*>' % tid, h)
         check(tt and attr(tt.group(0), 'tabindex') == '-1', f'{n}: il titolo {tid} deve poter ricevere il fuoco')
     domande = [re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', '', x))).strip() for x in re.findall(r'<h2 class="pregunta"[^>]*>(.*?)</h2>', h, re.S)]
-    check(domande == ['¿Cuántas personas trabajan en tu empresa?', '¿Qué te hace perder más tiempo hoy?', '¿Cuál es tu papel?'], f'{n}: le tre domande non sono quelle del piano: {domande}')
-    for frase in ('Hacer el test de un minuto', '¿Lo vemos juntos? Diagnóstico gratuito de 15 minutos', 'Gracias', 'por ahora no', 'se añade después'):
+    check(domande == A['domande'], f'{n}: le quattro domande non sono quelle previste: {domande}')
+    for frase in (A['apri'], A['quattro'], A['offerta'], A['grazie'], A['no'], A['dopo']):
         check(frase in t, f'{n}: manca «{frase}»')
     bottoni = re.findall(r'<button\b[^>]*>', h)
     check(bottoni and all(attr(b, 'type') in ('button', 'submit') for b in bottoni), f'{n}: ogni tasto dichiara il suo tipo')
-    check(re.search(r'<button\b[^>]*\bid="empezar"[^>]*>\s*Hacer el test de un minuto\s*</button>', h), f'{n}: manca il tasto di apertura')
+    check(re.search(r'<button\b[^>]*\bid="empezar"[^>]*>\s*%s\s*</button>' % re.escape(A['apri']), h), f'{n}: manca il tasto di apertura')
     check(re.search(r'<button\b[^>]*\bid="atras"[^>]*>', h) and re.search(r'\bid="paso"', h), f'{n}: mancano il tasto per tornare indietro o l\'avanzamento')
     scelte = {}
     for b in bottoni:
         if attr(b, 'class') == 'opcion':
             scelte.setdefault(attr(b, 'data-grupo'), []).append(attr(b, 'data-valor'))
             check(attr(b, 'type') == 'button' and attr(b, 'aria-pressed') == 'false', f'{n}: scelta senza stato dichiarato: {b}')
-    check(scelte == {'lavoratori': LAVORATORI, 'problemi': list(REGOLE_PIANO), 'ruolo': RUOLI}, f'{n}: le scelte del test non sono quelle del piano: {scelte}')
-    check(re.search(r'<p\b[^>]*id="avisoProblemas"[^>]*role="status"', h), f'{n}: manca la riga che dice «Elige hasta tres»')
+    check(scelte == {'lavoratori': LAVORATORI, 'problemi': list(REGOLE_PIANO), 'gestione': GESTIONE, 'ruolo': RUOLI}, f'{n}: le scelte del test non sono quelle del piano: {scelte}')
+    etichette = [re.sub(r'\s+', ' ', unescape(x)).strip() for x in re.findall(r'<button\b[^>]*data-grupo="gestione"[^>]*>(.*?)</button>', h, re.S)]
+    check(etichette == A['gestione'], f'{n}: le risposte della quarta domanda non sono quelle previste: {etichette}')
+    check(re.search(r'<p\b[^>]*id="avisoProblemas"[^>]*role="status"', h), f'{n}: manca la riga che avvisa del massimo di tre scelte')
+    check(len(re.findall(r'<span></span>', re.search(r'id="tramos"[^>]*>(.*?)</div>', h, re.S).group(1))) == 4, f'{n}: l\'avanzamento ha quattro tratti, uno per domanda')
 
     # risultato: i nove moduli del Negozio OMO, l'assistente mai acceso
     lista = re.search(r'<ul\b[^>]*\bid="modulos"[^>]*>(.*?)</ul>', h, re.S)
     voci = re.findall(r'<li\b([^>]*)>(.*?)</li>', lista.group(1), re.S) if lista else []
     nomi = [(attr(a, 'data-modulo'), re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', ' ', c))).strip()) for a, c in voci]
-    check([m for m, _ in nomi] == [m for m, _ in MODULI_NEGOZIO] and all(x.startswith(nome) for (_, x), (_, nome) in zip(nomi, MODULI_NEGOZIO)), f'{n}: i nove moduli non sono quelli del Negozio OMO: {nomi}')
-    check(voci and attr(voci[-1][0], 'data-estado') == 'luego' and 'se añade después' in nomi[-1][1], f'{n}: l\'assistente deve comparire come «se añade después»')
+    check([m for m, _ in nomi] == [m for m, _ in A['moduli']] and all(x.startswith(nome) for (_, x), (_, nome) in zip(nomi, A['moduli'])), f'{n}: i nove moduli non sono quelli del Negozio OMO: {nomi}')
+    check(voci and attr(voci[-1][0], 'data-estado') == 'luego' and A['dopo'] in nomi[-1][1], f'{n}: l\'assistente deve comparire come «{A["dopo"]}»')
 
-    # contatto: nome, telefono o correo, consenso; ruolo e lavoratori arrivano dal test
+    # contatto: nome, telefono o email, consenso; le altre risposte arrivano dal test
     form = re.search(r'<form\b[^>]*>.*?</form>', h, re.S)
     check(form, f'{n}: manca il modulo del contatto')
     if not form:
@@ -204,7 +240,7 @@ for slug, (g, titolo) in GANCI.items():
     for i in inputs:
         per_nome.setdefault(attr(i, 'name'), []).append(i)
     check(set(per_nome) == {'nome', 'contacto', 'consenso', 'sito'} and len(inputs) == 4, f'{n}: campi inattesi nel contatto {sorted(per_nome, key=str)}')
-    check(all(attr(per_nome[c][0], 'type') == 'text' for c in ('nome', 'contacto') if c in per_nome), f'{n}: nome e «teléfono o correo» sono campi di testo')
+    check(all(attr(per_nome[c][0], 'type') == 'text' for c in ('nome', 'contacto') if c in per_nome), f'{n}: nome e «telefono o email» sono campi di testo')
     cons = per_nome.get('consenso', [])
     check(len(cons) == 1 and attr(cons[0], 'type') == 'checkbox' and ' required' in cons[0] and ' checked' not in cons[0], f'{n}: consenso obbligatorio e non preselezionato')
     trap = per_nome.get('sito', [])
@@ -213,19 +249,21 @@ for slug, (g, titolo) in GANCI.items():
     for i in inputs:
         check(attr(i, 'id') and re.search(r'<label\b[^>]*\sfor="%s"' % re.escape(attr(i, 'id') or '-'), fh), f'{n}: campo senza etichetta: {i}')
     check(len(re.findall(r'<button\b[^>]*type="submit"', h)) == 1 and len(re.findall(r'<button\b[^>]*type="submit"', fh)) == 1, f'{n}: un solo tasto di invio, dentro il modulo')
-    # dopo l'invio: «Gracias» con Cal.com nella stessa scheda; se non riesce: telefono, WhatsApp, email
-    cal = re.search(r'<a\b[^>]*href="https://cal\.com/eleonora-saccucci-aveswz/15min\?ref=pagina-%s"[^>]*>\s*Elegir día y hora\s*</a>' % g, h)
-    check(cal and 'target=' not in cal.group(0), f'{n}: tasto «Elegir día y hora» verso Cal.com (ref=pagina-{g}), nella stessa scheda')
+    # dopo l'invio: ringraziamento con Cal.com nella stessa scheda, con lingua e gancio nel riferimento; se non riesce: telefono, WhatsApp, email
+    cal = re.search(r'<a\b[^>]*href="https://cal\.com/eleonora-saccucci-aveswz/15min\?ref=pagina-%s-%s"[^>]*>\s*%s\s*</a>' % (lingua, g, re.escape(A['cal'])), h)
+    check(cal and 'target=' not in cal.group(0), f'{n}: tasto «{A["cal"]}» verso Cal.com (ref=pagina-{lingua}-{g}), nella stessa scheda')
     check('target="_blank"' not in h, f'{n}: nessun link deve aprire un\'altra scheda (browser interno di Facebook e Instagram)')
-    check(re.search(r'id="fallo"[^>]*\shidden', h) and 'No hemos podido enviarlo. Llámanos o escríbenos:' in t, f'{n}: avviso di invio non riuscito mancante')
+    check(re.search(r'id="fallo"[^>]*\shidden', h) and A['fallito'] in t, f'{n}: avviso di invio non riuscito mancante')
     check('href="tel:+34610453471"' in h and '+34 610 453 471' in t and 'href="mailto:info@omosupport.com' in h and 'href="https://wa.me/34610453471' in h, f'{n}: mancano telefono, WhatsApp o email di OMO')
+    check(f'{lingua}-{g}' in urllib.parse.unquote(re.search(r'href="(https://wa\.me/[^"]+)"', h).group(1)) and f'{lingua}-{g}' in urllib.parse.unquote(re.search(r'href="(mailto:[^"]+)"', h).group(1)),
+          f'{n}: i messaggi già scritti di WhatsApp ed email devono dire lingua e gancio')
     check('<noscript>' in h, f'{n}: manca l\'alternativa senza JavaScript')
     # accessibilità e tocco (revisione web-design-guidelines)
     check(re.search(r'<p\b[^>]*id="estado"[^>]*role="status"[^>]*aria-live="polite"', h), f'{n}: manca la riga di stato per i lettori di schermo')
     check('touch-action:manipulation' in h, f'{n}: manca touch-action sui comandi')
     check('outline:none' not in h and 'outline:0' not in h, f'{n}: non si toglie mai il contorno del fuoco')
     check('translate="no">Ediliziacrobatica · Alsina</b>' in h and re.search(r'class="marca" translate="no"', h), f'{n}: i nomi propri non vanno tradotti dal browser')
-    check('15\xa0minutos' in unescape(h) and '10\xa0a\xa0100' in unescape(h), f'{n}: le cifre non devono andare a capo staccate dalla loro parola')
+    check(all(x in unescape(h) for x in A['unite']), f'{n}: le cifre non devono andare a capo staccate dalla loro parola')
     check(('animation' not in h and 'transition' not in h) or 'prefers-reduced-motion' in h, f'{n}: il movimento deve rispettare «prefers-reduced-motion»')
     check(all(re.fullmatch(r'(?:(?:from|to|\d+%)\{(?:opacity|transform):[^;{}]+\})+', k) for k in re.findall(r'@keyframes \w+\{((?:[^{}]*\{[^{}]*\})*)\}', h)), f'{n}: le animazioni muovono solo opacità e trasformazioni')
 

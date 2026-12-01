@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{lingua}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,8 +13,8 @@
 <link rel="preload" href="/assets/fonts/BigShouldersDisplay-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Figtree-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>{{fontcss}}
-/* Pagine della campagna Meta: stesso disegno degli annunci (antracite, carta, giallo solo su parola chiave e tasto).
-   Il test sta in sei schermate, una alla volta; ognuna entra in un telefono 375×667 senza scorrere. */
+/* Pagine della campagna Meta, in italiano e in spagnolo: stesso disegno degli annunci (antracite, carta, giallo solo su parola chiave e tasto).
+   Il test sta in sette schermate, una alla volta; ognuna entra in un telefono 375×667 senza scorrere. */
 :root{
   --antracite:#1C2226; --giallo:#F2B705; --giallo-su:#FFC830; --carta:#F4F1EA; --grigio:#AEB7BC;
   --riga:rgba(244,241,234,.16); --bordo:#8B959B; --aviso:#F5A08F;
@@ -61,6 +61,7 @@ h1{
   font:900 clamp(42px,13.4vw,62px)/1.04 var(--display); letter-spacing:.005em; text-transform:uppercase; text-wrap:balance;
   overflow-wrap:break-word; /* se il carattere del sito non è ancora arrivato, quello di riserva è più largo: mai scorrimento laterale */
 }
+h1.largo{font-size:clamp(36px,11.2vw,56px)}
 h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 /* in maiuscolo il «¿» scende sotto la riga e tocca quella dopo: lo si alza */
 .alza{position:relative;top:-.17em}
@@ -92,7 +93,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 @media (hover:hover){.atras:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
 .avance{display:flex;align-items:center;gap:10px}
 .tramos{display:flex;gap:4px}
-.tramos span{width:20px;height:4px;border-radius:2px;background:rgba(244,241,234,.22)}
+.tramos span{width:16px;height:4px;border-radius:2px;background:rgba(244,241,234,.22)}
 .tramos .hecho{background:var(--carta)}
 .paso{font-weight:700;font-size:14px;color:var(--grigio);font-variant-numeric:tabular-nums;white-space:nowrap}
 
@@ -100,8 +101,8 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 .pregunta,.resultado{font-family:var(--display);font-weight:900;line-height:1.05;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word}
 .pregunta{margin-top:var(--s1);font-size:clamp(30px,9.2vw,46px)}
 /* una sola risposta: domanda e risposte stanno insieme in basso, dove arriva il pollice */
-#s-personas .pregunta,#s-papel .pregunta{margin-top:auto;padding-top:var(--s3);font-size:clamp(33px,10.6vw,46px)}
-#s-personas .opciones,#s-papel .opciones{margin-top:var(--s3);padding-top:0}
+#s-personas .pregunta,#s-gestion .pregunta,#s-papel .pregunta{margin-top:auto;padding-top:var(--s3);font-size:clamp(33px,10.6vw,46px)}
+#s-personas .opciones,#s-gestion .opciones,#s-papel .opciones{margin-top:var(--s3);padding-top:0}
 .pista{margin-top:var(--s1);font-size:15px;color:var(--grigio)}
 .opciones{display:grid;gap:var(--s1);margin-top:auto;padding-top:var(--s2)}
 .opcion{
@@ -205,14 +206,15 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   }
   .filtro{font-size:14px;padding-top:var(--s3)}
   h1{margin-top:var(--s5);font-size:clamp(64px,6.9vw,96px)}
+  h1.largo{font-size:clamp(54px,5.8vw,80px)}
   .problema{margin-top:var(--s5);font-size:21px}
   .problema p + p{margin-top:var(--s2)}
   .prova{margin-top:var(--s5);font-size:17px}
   .prova b{display:inline}
   .panel{min-height:560px;padding-top:calc(var(--s3) + 19px + var(--s5))}
   .pagina[data-paso="0"] .panel{align-self:end;min-height:0;padding-top:0}
-  #s-personas .pregunta,#s-papel .pregunta{margin-top:0;padding-top:0}
-  #s-personas .opciones,#s-papel .opciones{margin-top:var(--s5)}
+  #s-personas .pregunta,#s-gestion .pregunta,#s-papel .pregunta{margin-top:0;padding-top:0}
+  #s-personas .opciones,#s-gestion .opciones,#s-papel .opciones{margin-top:var(--s5)}
   #s-inicio{justify-content:flex-start;padding-top:0}
   .despues{font-size:16px}
   .barra{margin-top:-52px;margin-bottom:var(--s1)}
@@ -239,10 +241,10 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 </style>
 </head>
 <body>
-<main class="pagina" id="test" data-paso="0" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}" data-reglas="{{reglas_json}}">
+<main class="pagina" id="test" data-paso="0" data-lingua="{{lingua}}" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}" data-reglas="{{reglas_json}}">
   <div class="intro">
     <p class="filtro">{{filtro}}</p>
-    <h1 id="t-inicio" tabindex="-1">{{titolo_html}}</h1>
+    <h1 id="t-inicio" tabindex="-1"{{h1_clase}}>{{titolo_html}}</h1>
     <div class="problema">
 {{righe_html}}
     </div>
@@ -253,7 +255,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
     <div class="barra" id="barra" hidden>
       <button type="button" class="atras" id="atras">{{l_atras}}</button>
       <div class="avance">
-        <div class="tramos" id="tramos" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="tramos" id="tramos" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         <p class="paso" id="paso"><span class="oculto" id="pasoAntes"></span><span id="pasoTexto"></span></p>
       </div>
     </div>
@@ -288,6 +290,13 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
       </div>
       <p class="aviso" id="avisoProblemas" role="status" aria-live="polite"></p>
       <button type="button" class="tasto" id="seguir">{{seguir}}</button>
+    </section>
+
+    <section class="pantalla" id="s-gestion" aria-labelledby="t-gestion" hidden>
+      <h2 class="pregunta" id="t-gestion" tabindex="-1">{{p_gestion}}</h2>
+      <div class="opciones" role="group" aria-labelledby="t-gestion">
+{{gestione_html}}
+      </div>
     </section>
 
     <section class="pantalla" id="s-papel" aria-labelledby="t-papel" hidden>
@@ -354,7 +363,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 <footer class="pie">
   <div class="firma">
     <div class="marca" translate="no"><span class="logo" aria-hidden="true"></span>OMO Agency</div>
-    <p class="enlaces"><a href="/es/">{{l_quienes}}</a> <a href="{{privacidad}}">{{l_privacidad}}</a></p>
+    <p class="enlaces"><a href="{{inicio}}">{{l_quienes}}</a> <a href="{{privacidad}}">{{l_privacidad}}</a></p>
   </div>
   <p class="razon">{{razon}}</p>
 </footer>
@@ -366,11 +375,13 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   if (!m || !f) return;
   d.documentElement.classList.add('js');
   var el = function (id) { return d.getElementById(id); };
-  var api = m.getAttribute('data-api'), gancio = m.getAttribute('data-gancio');
+  var api = m.getAttribute('data-api'), gancio = m.getAttribute('data-gancio'), lingua = m.getAttribute('data-lingua');
   var T = JSON.parse(m.getAttribute('data-textos'));
   var REGLAS = JSON.parse(m.getAttribute('data-reglas')); /* risposta → moduli: regole fisse, scritte in src/campagna.py */
-  var PANTALLAS = ['inicio', 'personas', 'problemas', 'papel', 'resultado', 'gracias'];
-  var resp = { lavoratori: '', problemi: [], ruolo: '' };
+  var PANTALLAS = ['inicio', 'personas', 'problemas', 'gestion', 'papel', 'resultado', 'gracias'];
+  var RESULTADO = 5, GRACIAS = 6;
+  var SIGUE = { lavoratori: 2, gestione: 4, ruolo: RESULTADO }; /* le domande a risposta singola avanzano al tocco */
+  var resp = { lavoratori: '', problemi: [], gestione: '', ruolo: '' };
   var paso = 0, hecho = false, enviando = false, conHistorial = false, porScript = false, yaEnviado = {};
   var tasto = f.querySelector('button[type=submit]');
   var fallo = el('fallo'), pista = el('falloPista'), estado = el('estado'), aviso = el('avisoProblemas');
@@ -407,27 +418,28 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
       li.querySelector('.oculto').textContent = si[letra] ? T.loNecesitas : T.porAhoraNo;
       if (si[letra]) { n += 1; li.className = 'd' + n; }
     });
+    var frase = T.resultados[Math.min(n, T.resultados.length - 1)]; /* prima, parola in giallo, dopo */
     var t = el('t-resultado'), b = d.createElement('b');
-    b.textContent = T.numeros[n] || String(n);
+    b.textContent = frase[1];
     t.textContent = '';
-    t.appendChild(d.createTextNode(T.resultadoAntes));
+    t.appendChild(d.createTextNode(frase[0]));
     t.appendChild(b);
-    t.appendChild(d.createTextNode(T.resultadoDespues));
+    t.appendChild(d.createTextNode(frase[2]));
   }
   function muestra(n, conFoco) {
     paso = n;
     m.setAttribute('data-paso', String(n));
     PANTALLAS.forEach(function (p, i) { el('s-' + p).hidden = i !== n; });
-    var enTest = n >= 1 && n <= 4;
+    var enTest = n >= 1 && n <= RESULTADO;
     el('barra').hidden = !enTest;
     if (enTest) {
-      el('pasoAntes').textContent = n < 4 ? T.pregunta + ' ' : '';
-      el('pasoTexto').textContent = n < 4 ? T.paso.replace('{n}', String(n)) : T.resultado;
+      el('pasoAntes').textContent = n < RESULTADO ? T.pregunta + ' ' : '';
+      el('pasoTexto').textContent = n < RESULTADO ? T.paso.replace('{n}', String(n)) : T.resultado;
       [].forEach.call(el('tramos').children, function (s, i) { s.className = i < n ? 'hecho' : ''; });
     }
-    if (n === 4) {
+    if (n === RESULTADO) {
       pinta();
-      cuenta('test', '/api/campagna/test', { gancio: gancio, lavoratori: resp.lavoratori, ruolo: resp.ruolo, problemi: resp.problemi });
+      cuenta('test', '/api/campagna/test', { gancio: gancio, lavoratori: resp.lavoratori, ruolo: resp.ruolo, problemi: resp.problemi, gestione: resp.gestione });
     }
     if (conFoco) {
       window.scrollTo(0, 0);
@@ -438,7 +450,8 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   function alcanzable(n) {
     if (n >= 2 && !resp.lavoratori) return 1;
     if (n >= 3 && !resp.problemi.length) return 2;
-    if (n >= 4 && !resp.ruolo) return 3;
+    if (n >= 4 && !resp.gestione) return 3;
+    if (n >= RESULTADO && !resp.ruolo) return 4;
     return n;
   }
   /* ogni passo avanti è anche un passo nella cronologia: il tasto «indietro» del telefono torna alla domanda di prima */
@@ -452,11 +465,11 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   window.addEventListener('popstate', function (e) {
     var n = e.state && typeof e.state.paso === 'number' ? e.state.paso : 0;
     if (hecho) {
-      muestra(5, false);
+      muestra(GRACIAS, false);
       if (n > 0) history.go(-n); /* dopo l'invio non si torna nel test: il prossimo «indietro» esce dalla pagina */
       return;
     }
-    muestra(alcanzable(Math.max(0, Math.min(4, n))), true);
+    muestra(alcanzable(Math.max(0, Math.min(RESULTADO, n))), true);
   });
   try { history.replaceState({ paso: 0 }, ''); } catch (e) {}
 
@@ -480,7 +493,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
     }
     [].forEach.call(m.querySelectorAll('.opcion[data-grupo="' + grupo + '"]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
     resp[grupo] = valor;
-    avanza(grupo === 'lavoratori' ? 2 : 4);
+    avanza(SIGUE[grupo]);
   });
 
   /* --- contatto --- */
@@ -513,8 +526,8 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
     var datos = { nome: v.nome };
     datos[esCorreo ? 'email' : 'telefono'] = v.contacto;
     datos.ruolo = resp.ruolo; datos.lavoratori = resp.lavoratori; datos.gancio = gancio;
-    datos.origine = 'pagina'; datos.lingua = 'es'; datos.consenso = true;
-    datos.problemi = resp.problemi;
+    datos.origine = 'pagina'; datos.lingua = lingua; datos.consenso = true;
+    datos.problemi = resp.problemi; datos.gestione = resp.gestione;
     var sito = el('f-sito').value;
     if (sito) datos.sito = sito;
     return datos;
@@ -528,7 +541,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   function bien() {
     hecho = true;
     termina();
-    muestra(5, true);
+    muestra(GRACIAS, true);
   }
   function mal(codigo) {
     termina();
