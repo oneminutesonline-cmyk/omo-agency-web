@@ -109,7 +109,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 #s-personas .pregunta,#s-gestion .pregunta,#s-papel .pregunta{margin-top:var(--s3);font-size:clamp(33px,10.6vw,46px)}
 #s-personas .opciones,#s-gestion .opciones,#s-papel .opciones{margin-top:var(--s3);padding-top:0}
 .pista{margin-top:var(--s1);font-size:15px;color:var(--grigio)}
-.opciones{display:grid;gap:var(--s1);margin-top:auto;padding-top:var(--s2)}
+.opciones{display:grid;gap:var(--s1);margin-top:var(--s3)}
 .opcion{
   position:relative; display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:9px 16px;
   border:2px solid var(--bordo); border-radius:6px; background:transparent;
@@ -139,7 +139,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 .modulos li[data-estado="luego"]{border-style:dashed}
 @keyframes enciende{from{opacity:.2}}
 .modulos li[data-estado="si"]{animation:enciende .32s ease-out both}
-.modulos .d2{animation-delay:.09s}.modulos .d3{animation-delay:.18s}.modulos .d4{animation-delay:.27s}.modulos .d5{animation-delay:.36s}
+.modulos .d2{animation-delay:.07s}.modulos .d3{animation-delay:.14s}.modulos .d4{animation-delay:.21s}.modulos .d5{animation-delay:.28s}.modulos .d6{animation-delay:.35s}.modulos .d7{animation-delay:.42s}.modulos .d8{animation-delay:.49s}.modulos .d9{animation-delay:.56s}
 .leyenda{display:flex;flex-wrap:wrap;gap:2px var(--s3);margin-top:var(--s1);font-size:12.5px;line-height:1.4;color:var(--grigio)}
 .leyenda span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border:1.5px solid var(--bordo);border-radius:3px;vertical-align:-1px}
 .leyenda .luego::before{border-style:dashed}
@@ -182,7 +182,8 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 .fallo .nota:empty{display:none}
 
 /* --- gracias --- */
-#s-gracias{justify-content:center}
+/* anche il ringraziamento parte dall'alto, sotto il marchio: su un telefono alto il vuoto resta in fondo, mai sopra */
+#s-gracias{padding-top:var(--s4)}
 .gracias-t{font:900 clamp(60px,18vw,104px)/1 var(--display);letter-spacing:.005em;text-transform:uppercase}
 .lead{margin-top:var(--s2);font:700 20px/1.32 var(--text)}
 .lead + p{margin-top:var(--s1);color:var(--grigio)}
@@ -224,7 +225,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   .despues{font-size:16px}
   .barra{margin-top:-52px;margin-bottom:var(--s1)}
   .pregunta{margin-top:0}
-  .opciones{margin-top:var(--s5);padding-top:0}
+  .opciones{margin-top:var(--s5)}
   .opcion{font-size:18px}
   .modulos{grid-auto-rows:minmax(58px,1fr);gap:6px;max-height:none;margin-top:var(--s4)}
   .modulos li{padding:6px 12px;font-size:15px}
@@ -237,7 +238,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   .consenso{margin-top:var(--s3)}
   .acepto{font-size:15px}
   #dx .tasto{min-height:56px;margin-top:var(--s4)}
-  #s-gracias{justify-content:flex-start}
+  #s-gracias{padding-top:0}
 }
 @media (prefers-reduced-motion:reduce){
   .tasto:active{transform:none}
@@ -246,7 +247,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
 </style>
 </head>
 <body>
-<main class="pagina" id="test" data-paso="0" data-lingua="{{lingua}}" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}" data-reglas="{{reglas_json}}">
+<main class="pagina" id="test" data-paso="0" data-lingua="{{lingua}}" data-gancio="{{gancio}}" data-api="{{api}}" data-textos="{{textos_json}}" data-reglas="{{reglas_json}}" data-todas="{{todas}}">
   <p class="cima" translate="no"><span class="logo" aria-hidden="true"></span>OMO Agency</p>
   <div class="intro">
     <p class="filtro">{{filtro}}</p>
@@ -317,7 +318,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
       <ul class="modulos" id="modulos" aria-label="{{l_modulos}}">
 {{moduli_html}}
       </ul>
-      <p class="leyenda" aria-hidden="true"><span>{{por_ahora_no}}</span><span class="luego">{{se_anade}}</span></p>
+      <p class="leyenda" id="leyenda" aria-hidden="true"><span id="leyendaNo">{{por_ahora_no}}</span><span class="luego" id="leyendaLuego">{{se_anade}}</span></p>
 
       <form id="dx" method="post" novalidate aria-labelledby="oferta">
         <h3 class="oferta" id="oferta">{{oferta}}</h3>
@@ -383,7 +384,8 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   var el = function (id) { return d.getElementById(id); };
   var api = m.getAttribute('data-api'), gancio = m.getAttribute('data-gancio'), lingua = m.getAttribute('data-lingua');
   var T = JSON.parse(m.getAttribute('data-textos'));
-  var REGLAS = JSON.parse(m.getAttribute('data-reglas')); /* risposta → moduli: regole fisse, scritte in src/campagna.py */
+  /* risposta → moduli: regole fisse, scritte in src/campagna.py. TODAS è il modulo che si accende solo con tutte le voci segnate (l'assistente) */
+  var REGLAS = JSON.parse(m.getAttribute('data-reglas')), TODAS = m.getAttribute('data-todas');
   var PANTALLAS = ['inicio', 'personas', 'problemas', 'gestion', 'papel', 'resultado', 'gracias'];
   var RESULTADO = 5, GRACIAS = 6;
   var SIGUE = { lavoratori: 2, gestione: 4, ruolo: RESULTADO }; /* le domande a risposta singola avanzano al tocco */
@@ -415,15 +417,21 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
   function pinta() {
     var si = {};
     resp.problemi.forEach(function (p) { (REGLAS[p] || []).forEach(function (letra) { si[letra] = true; }); });
-    var n = 0;
+    if (resp.problemi.length === Object.keys(REGLAS).length) si[TODAS] = true; /* chi ha bisogno di tutto: si accende anche l'assistente */
+    var n = 0, spenti = 0;
     [].forEach.call(el('modulos').children, function (li) {
       var letra = li.getAttribute('data-modulo');
+      var stato = si[letra] ? 'si' : (letra === TODAS ? 'luego' : 'no'); /* l'assistente, se non è acceso, «si aggiunge dopo» */
+      li.setAttribute('data-estado', stato);
+      li.querySelector('.oculto').textContent = stato === 'si' ? T.loNecesitas : (stato === 'luego' ? T.seAnade : T.porAhoraNo);
       li.className = '';
-      if (li.getAttribute('data-estado') === 'luego') return; /* l'assistente non si accende mai da solo */
-      li.setAttribute('data-estado', si[letra] ? 'si' : 'no');
-      li.querySelector('.oculto').textContent = si[letra] ? T.loNecesitas : T.porAhoraNo;
-      if (si[letra]) { n += 1; li.className = 'd' + n; }
+      if (stato === 'si') { n += 1; li.className = 'd' + n; }
+      if (stato === 'no') spenti += 1;
     });
+    /* la legenda dice solo ciò che resta vero: con tutti e nove accesi sparisce */
+    el('leyendaNo').hidden = !spenti;
+    el('leyendaLuego').hidden = !!si[TODAS];
+    el('leyenda').hidden = !spenti && !!si[TODAS];
     var frase = T.resultados[Math.min(n, T.resultados.length - 1)]; /* prima, parola in giallo, dopo */
     var t = el('t-resultado'), b = d.createElement('b');
     b.textContent = frase[1];
@@ -490,8 +498,7 @@ h1 b,.resultado b{font-weight:900;color:var(--giallo)}
     if (!b) return;
     var grupo = b.getAttribute('data-grupo'), valor = b.getAttribute('data-valor');
     if (grupo === 'problemi') {
-      var puesto = b.getAttribute('aria-pressed') === 'true';
-      if (!puesto && resp.problemi.length >= 3) { aviso.textContent = T.hastaTres; return; } /* la quarta non si seleziona */
+      var puesto = b.getAttribute('aria-pressed') === 'true'; /* nessun limite: si segnano tutte le voci che servono */
       b.setAttribute('aria-pressed', puesto ? 'false' : 'true');
       resp.problemi = pulsados('problemi');
       aviso.textContent = '';

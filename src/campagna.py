@@ -5,8 +5,9 @@ Unica fonte di ganci e regole: PIANO.md della campagna (cartella MARKETING/campa
 «Variante del 30/11/2026» e «Aggiunta dell'1/12/2026». Il titolo deve restare identico su immagine o video,
 annuncio e pagina: se cambia lì, cambia qui.
 
-Il test: apertura → persone in impresa → cosa fa perdere tempo (da 1 a 3) → come lo gestite oggi → ruolo →
-risultato con i nove moduli e il contatto → ringraziamento. Le regole risposta → moduli sono fisse (REGOLE): nessuna IA.
+Il test: apertura → persone in impresa → cosa fa perdere tempo (da 1 a 6 voci, senza limite) → come lo gestite oggi →
+ruolo → risultato con i nove moduli e il contatto → ringraziamento. Le regole risposta → moduli sono fisse (REGOLE e
+SE_TUTTE, scritte una volta sola in moduli_accesi): nessuna IA.
 Regole dei testi: lingua nativa e diretta, nessun prezzo, nessun numero inventato, si promette solo la diagnosi
 di 15 minuti e un sistema costruito su misura. «Puntal» compare una volta sola per pagina. In Italia non si
 nominano le piattaforme spagnole di controllo dei documenti, né norme o scadenze precise.
@@ -20,7 +21,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 API = "https://omo-demo-lead-omo.vercel.app"
 CAL = "https://cal.com/eleonora-saccucci-aveswz/15min?ref=pagina-%s-%s"  # lingua, gancio: così le prenotazioni si distinguono
 
-# Regole fisse risposta → moduli che si accendono (tabella del piano). Il modulo X non si accende mai da solo.
+# Regole fisse risposta → moduli che si accendono (tabella del piano). Si possono segnare da una a sei voci.
 REGOLE = {
     "documentos": ["A"],
     "presupuestos": ["H", "B"],
@@ -29,12 +30,23 @@ REGOLE = {
     "subcontratas": ["G"],
     "gastos": ["F"],
 }
-MASSIMO_SCELTE = 3
+# «C'è chi ha bisogno di tutto»: chi segna TUTTE le voci accende anche l'assistente, quindi tutti e nove i moduli.
+# In ogni altro caso il modulo X resta spento, con la scritta «si aggiunge dopo».
+SE_TUTTE = "X"
 # Valori delle risposte: gli stessi del servizio contatti, uguali in tutte le lingue. Cambiano solo le etichette.
 LAVORATORI = ["menos_10", "10_100", "mas_100"]
 GESTIONE = ["excel_whatsapp", "programa", "papel", "varias"]
 RUOLI = ["titular", "documentos_prl", "encargado", "administracion", "otro"]
 LETTERE = ["A", "B", "H", "C", "D", "E", "G", "F", "X"]  # ordine dei nove moduli nel Negozio OMO
+
+
+def moduli_accesi(risposte):
+    """La regola, scritta una volta sola: dalle voci segnate ai moduli accesi, nell'ordine del Negozio OMO.
+    Lo script della pagina fa lo stesso conto con gli stessi dati (REGOLE e SE_TUTTE arrivano alla pagina)."""
+    accesi = {m for r in risposte for m in REGOLE[r]}
+    if set(risposte) == set(REGOLE):
+        accesi.add(SE_TUTTE)
+    return [m for m in LETTERE if m in accesi]
 
 # Tutto ciò che cambia con la lingua. I nomi dei nove moduli sono quelli già pubblicati nella pagina iniziale del
 # Negozio OMO (omo-demo/apps/negozio-omo/src/lib/home-copy.js, blocchi «it» ed «es»): non si inventano.
@@ -71,7 +83,7 @@ LINGUE = {
             "l_atras": "Atrás",
             "p_personas": "¿Cuántas personas trabajan en tu empresa?",
             "p_problemas": "¿Qué te hace perder más tiempo hoy?",
-            "p_problemas_pista": "Marca una, dos o tres.",
+            "p_problemas_pista": "Marca todo lo que os hace perder tiempo.",
             "seguir": "Siguiente",
             "p_gestion": "¿Cómo lo lleváis hoy?",
             "p_papel": "¿Cuál es tu papel?",
@@ -103,11 +115,15 @@ LINGUE = {
             "paso": "{n} de 4",
             "resultado": "Resultado",
             "alMenosUna": "Marca al menos una.",
-            "hastaTres": "Elige hasta tres. Para marcar otra, quita antes una.",
-            # frase del risultato secondo quanti moduli si accendono: prima, parola in giallo, dopo
-            "resultados": [["Tu empresa necesita ", m, ", no los nueve."] for m in ("", "un módulo", "dos módulos", "tres módulos", "cuatro módulos", "cinco módulos")],
+            # frase del risultato secondo quanti moduli si accendono (da 0 a 9): prima, parola in giallo, dopo.
+            # Fino a quattro si dice «no los nueve»; da cinque in su non più; con tutti e nove la frase è la sua.
+            "resultados": [["", "", ""]]
+                          + [["Tu empresa necesita ", m, ", no los nueve."] for m in ("un módulo", "dos módulos", "tres módulos", "cuatro módulos")]
+                          + [["Tu empresa necesita ", m, "."] for m in ("cinco módulos", "seis módulos", "siete módulos", "ocho módulos")]
+                          + [["Tu empresa necesita ", "los nueve", " módulos."]],
             "loNecesitas": ", lo necesitas",
             "porAhoraNo": ", por ahora no",
+            "seAnade": ", se añade después",
             "boton": "Pedir el diagnóstico",
             "enviando": "Enviando…",
             "revisa": "Revisa los campos marcados.",
@@ -153,7 +169,7 @@ LINGUE = {
             "l_atras": "Indietro",
             "p_personas": "Quante persone lavorano nella tua impresa?",
             "p_problemas": "Che cosa ti fa perdere più tempo oggi?",
-            "p_problemas_pista": "Segnane una, due o tre.",
+            "p_problemas_pista": "Segna tutto quello che vi fa perdere tempo.",
             "seguir": "Avanti",
             "p_gestion": "Come lo gestite oggi?",
             "p_papel": "Qual è il tuo ruolo?",
@@ -184,11 +200,13 @@ LINGUE = {
             "paso": "{n} di 4",
             "resultado": "Risultato",
             "alMenosUna": "Segnane almeno una.",
-            "hastaTres": "Scegline al massimo tre. Per segnarne un'altra, togline prima una.",
             "resultados": [["", "", ""], ["Ti serve ", "un modulo", ", non tutti e nove."]]
-                          + [["Ti servono ", m, ", non tutti e nove."] for m in ("due moduli", "tre moduli", "quattro moduli", "cinque moduli")],
+                          + [["Ti servono ", m, ", non tutti e nove."] for m in ("due moduli", "tre moduli", "quattro moduli")]
+                          + [["Alla tua impresa servono ", m, "."] for m in ("cinque moduli", "sei moduli", "sette moduli", "otto moduli")]
+                          + [["Alla tua impresa servono ", "tutti e nove", " i moduli."]],
             "loNecesitas": ", ti serve",
             "porAhoraNo": ", per ora no",
+            "seAnade": ", si aggiunge dopo",
             "boton": "Chiedi la diagnosi",
             "enviando": "Invio in corso…",
             "revisa": "Controlla i campi segnati.",
@@ -214,10 +232,11 @@ for _l, _d in LINGUE.items():  # le tabelle per lingua diventano coppie (valore 
 # lingua, gancio, indirizzo della pagina
 PAGINE = [(l, g, LINGUE[l]["base"] + LINGUE[l]["ganci"][g][0] + "/") for l in ("es", "it") for g in ("g1", "g2")]
 
-assert all(m in LETTERE and m != "X" for ms in REGOLE.values() for m in ms), "le regole accendono solo moduli esistenti, mai l'assistente"
-# con tre risposte si accendono al massimo cinque moduli: la frase del risultato deve esistere per ogni caso
-MASSIMO_ACCESI = max(len({m for p in terna for m in REGOLE[p]}) for terna in itertools.combinations(REGOLE, MASSIMO_SCELTE))
-assert all(len(d["messaggi"]["resultados"]) > MASSIMO_ACCESI for d in LINGUE.values())
+assert all(m in LETTERE and m != SE_TUTTE for ms in REGOLE.values() for m in ms), "nessuna risposta, da sola, accende l'assistente"
+assert moduli_accesi(list(REGOLE)) == LETTERE, "con tutte le voci si accendono tutti e nove i moduli"
+# la frase del risultato deve esistere per ogni numero di moduli che si può accendere
+POSSIBILI = {len(moduli_accesi(list(c))) for k in range(1, len(REGOLE) + 1) for c in itertools.combinations(REGOLE, k)}
+assert all(len(d["messaggi"]["resultados"]) > max(POSSIBILI) and all(d["messaggi"]["resultados"][n][1] for n in POSSIBILI) for d in LINGUE.values())
 
 
 def unito(testo, parole):
@@ -297,6 +316,7 @@ def pagina(modello, fontcss, lingua, gancio):
         "moduli_html": moduli_html(L["moduli"], L["testi"]),
         "textos_json": html.escape(json.dumps(messaggi, ensure_ascii=False), quote=True),
         "reglas_json": html.escape(json.dumps(REGOLE), quote=True),
+        "todas": SE_TUTTE,
         "inicio": L["inicio"],
         "privacidad": L["privacy"],
         "cal_href": html.escape(CAL % (lingua, gancio)),

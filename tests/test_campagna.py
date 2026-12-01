@@ -1,7 +1,7 @@
 """Prove di comportamento del «test di un minuto» in un browser vero (python tests/test_campagna.py).
 
 Apre le quattro pagine generate (italiano e spagnolo, g1 e g2) con Chrome senza finestra, in una cornice grande
-come un telefono stretto (375×667). Le chiamate al servizio contatti NON partono mai: `fetch` viene sostituito
+come un telefono stretto (375×667) e, per il vuoto in alto, come due telefoni alti (390×844 e 412×915). Le chiamate al servizio contatti NON partono mai: `fetch` viene sostituito
 nella pagina da una finta che registra le chiamate e risponde come deciso dalla prova (200, 400, 429, 500, 502,
 rete assente, risposta che non arriva; eventi e test che falliscono). In più l'indirizzo del servizio viene
 cambiato in uno che non risponde, così nemmeno un errore della prova può scrivere nel servizio vero.
@@ -22,17 +22,19 @@ BROWSER = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Progra
            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
 PAGINE = {'es_g1': '/es/diagnostico/documentos/', 'es_g2': '/es/diagnostico/modulos/', 'it_g1': '/it/diagnosi/documenti/', 'it_g2': '/it/diagnosi/moduli/'}
 TELEFONO = (375, 667)  # il caso stretto: ogni schermata deve starci senza scorrere
+ALTI = [(390, 844), (412, 915)]  # telefoni alti: il contenuto parte dall'alto, sotto il marchio, senza vuoti in mezzo
+VUOTO_IN_ALTO, VUOTO_IN_MEZZO = 24, 48  # px: quanto spazio vuoto si tollera sopra il primo blocco e tra un blocco e il successivo
 
 # Le frasi che la pagina deve mostrare, per lingua (quelle di src/campagna.py: se cambiano lì, cambiano qui).
 TXT = {
     'es': {'frase': {1: 'Tu empresa necesita un módulo, no los nueve.', 2: 'Tu empresa necesita dos módulos, no los nueve.', 3: 'Tu empresa necesita tres módulos, no los nueve.',
-                     5: 'Tu empresa necesita cinco módulos, no los nueve.'},
-           'domanda': 'Pregunta {n} de 4', 'risultato': 'Resultado', 'massimo': 'Elige hasta tres', 'almeno': 'Marca al menos una.',
+                     6: 'Tu empresa necesita seis módulos.', 7: 'Tu empresa necesita siete módulos.', 9: 'Tu empresa necesita los nueve módulos.'}, 'giallo9': 'los nueve',
+           'domanda': 'Pregunta {n} de 4', 'risultato': 'Resultado', 'segna': 'Marca todo lo que os hace perder tiempo.', 'almeno': 'Marca al menos una.',
            'tasto': 'Pedir el diagnóstico', 'invio': 'Enviando…', 'controlla': 'Revisa los campos marcados.', 'no': 'por ahora no', 'dopo': 'se añade después',
            'telefono': 'teléfono', 'email': 'correo'},
     'it': {'frase': {1: 'Ti serve un modulo, non tutti e nove.', 2: 'Ti servono due moduli, non tutti e nove.', 3: 'Ti servono tre moduli, non tutti e nove.',
-                     5: 'Ti servono cinque moduli, non tutti e nove.'},
-           'domanda': 'Domanda {n} di 4', 'risultato': 'Risultato', 'massimo': 'Scegline al massimo tre', 'almeno': 'Segnane almeno una.',
+                     6: 'Alla tua impresa servono sei moduli.', 7: 'Alla tua impresa servono sette moduli.', 9: 'Alla tua impresa servono tutti e nove i moduli.'}, 'giallo9': 'tutti e nove',
+           'domanda': 'Domanda {n} di 4', 'risultato': 'Risultato', 'segna': 'Segna tutto quello che vi fa perdere tempo.', 'almeno': 'Segnane almeno una.',
            'tasto': 'Chiedi la diagnosi', 'invio': 'Invio in corso…', 'controlla': 'Controlla i campi segnati.', 'no': 'per ora no', 'dopo': 'si aggiunge dopo',
            'telefono': 'telefono', 'email': 'email'},
 }
@@ -63,6 +65,18 @@ GUIDA = """<script>(async function(){
   function metti(id, v){ var e = document.getElementById(id); e.focus(); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }
   function marca(id){ var e = document.getElementById(id); e.checked = true; e.dispatchEvent(new Event('change', {bubbles: true})); }
   async function atras(){ await toca('#atras'); await espera(200); }
+  /* blocchi che si vedono, dall'alto in basso: marchio, barra, apertura, parti della schermata. Quanto vuoto c'è sopra il primo e tra uno e l'altro */
+  function vuoti(){
+    var blocchi = [];
+    function mette(e){ if (!visible(e)) return; var r = e.getBoundingClientRect(); if (r.height > 2) blocchi.push({su: r.top + window.scrollY, giu: r.bottom + window.scrollY}); }
+    mette($('.cima')); mette($('#barra'));
+    if (visible($('.intro'))) [].forEach.call($('.intro').children, mette);
+    [].filter.call(document.querySelectorAll('.pantalla'), visible).forEach(function(p){ [].forEach.call(p.children, mette); });
+    blocchi.sort(function(a, b){ return a.su - b.su; });
+    var mezzo = 0;
+    for (var i = 1; i < blocchi.length; i++) mezzo = Math.max(mezzo, blocchi[i].su - blocchi[i - 1].giu);
+    return {alto: blocchi.length ? Math.round(blocchi[0].su) : -1, mezzo: Math.round(mezzo), blocchi: blocchi.length};
+  }
   function foto(){
     var m = $('main'), t = $('#dx button[type=submit]'), txt = function(s){ var e = $(s); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
     return {
@@ -74,7 +88,8 @@ GUIDA = """<script>(async function(){
       progreso: visible($('#paso')) ? txt('#paso') : '', atras: visible($('#atras')),
       tramos: document.querySelectorAll('#tramos .hecho').length,
       pulsados: [].map.call(document.querySelectorAll('.opcion[aria-pressed=true]'), function(e){ return e.getAttribute('data-grupo') + ':' + e.getAttribute('data-valor'); }),
-      aviso: txt('#avisoProblemas'), resultado: txt('#t-resultado'),
+      aviso: txt('#avisoProblemas'), pista: txt('#a-problemas'), resultado: txt('#t-resultado'), giallo: txt('#t-resultado b'), vuoti: vuoti(),
+      leyenda: [].filter.call(document.querySelectorAll('.leyenda span'), visible).length,
       modulos: [].map.call(document.querySelectorAll('#modulos li'), function(e){ return e.getAttribute('data-modulo') + ':' + e.getAttribute('data-estado'); }),
       textoModulos: txt('#modulos'),
       rotos: [].filter.call(document.querySelectorAll('#modulos li'), function(e){ return e.scrollWidth > e.clientWidth + 1; }).map(function(e){ return e.getAttribute('data-modulo'); }),
@@ -82,7 +97,7 @@ GUIDA = """<script>(async function(){
       errori: [].map.call(document.querySelectorAll('#dx .error'), function(e){ return e.textContent.trim() ? e.id : ''; }).filter(String),
       textoErrori: [].map.call(document.querySelectorAll('#dx .error'), function(e){ return e.textContent.trim(); }).filter(String),
       nonValidi: [].map.call(document.querySelectorAll('#dx [aria-invalid=true]'), function(e){ return e.id; }),
-      fallito: visible($('#fallo')), pista: txt('#falloPista'), stato: txt('#estado'),
+      fallito: visible($('#fallo')), aiuto: txt('#falloPista'), stato: txt('#estado'),
       valori: {nome: $('#f-nome').value, contacto: $('#f-contacto').value, consenso: $('#f-consenso').checked}
     };
   }
@@ -95,6 +110,7 @@ GUIDA = """<script>(async function(){
   function rellena(contacto){ metti('f-nome', 'Marta Prueba'); metti('f-contacto', contacto || contacto_dado || '+34 600 00 00 00'); marca('f-consenso'); }
   async function envia(){ var t = $('#dx button[type=submit]'); t.click(); t.click(); $('#dx').requestSubmit(); await espera(400); }
   var pasos = {}, r = {pasos: pasos};
+  async function TODAS(){ var v = ['documentos', 'presupuestos', 'facturas', 'planificacion', 'subcontratas', 'gastos']; for (var i = 0; i < v.length; i++) await elige('problemi', v[i]); }
   var GUIONES = {
     carica: async function(){},
     camino: async function(){
@@ -135,10 +151,23 @@ GUIDA = """<script>(async function(){
       metti('f-contacto', 'marta@'); $('#dx button[type=submit]').click(); await espera(200);
     },
     invia: async function(){ await hastaResultado(['documentos', 'presupuestos']); pasos.resultado = foto(); rellena(); await envia(); },
+    cinco: async function(){   /* cinque voci su sei: sette moduli, l'assistente resta spento */
+      await toca('#empezar'); await elige('lavoratori', '10_100');
+      await elige('problemi', 'gastos'); await elige('problemi', 'subcontratas'); await elige('problemi', 'planificacion'); await elige('problemi', 'facturas'); await elige('problemi', 'presupuestos');
+      await toca('#seguir'); await elige('gestione', 'varias'); await elige('ruolo', 'titular'); pasos.resultado = foto();
+    },
+    todas: async function(){   /* chi ha bisogno di tutto segna tutte e sei le voci: si accendono tutti e nove i moduli, assistente compreso */
+      await toca('#empezar'); await elige('lavoratori', '10_100');
+      await elige('problemi', 'gastos'); await elige('problemi', 'subcontratas'); await elige('problemi', 'planificacion'); await elige('problemi', 'facturas'); await elige('problemi', 'presupuestos'); await elige('problemi', 'documentos');
+      pasos.problemas6 = foto();
+      await toca('#seguir'); await elige('gestione', 'varias'); await elige('ruolo', 'titular'); pasos.resultado = foto();
+      rellena(); await envia();
+    },
     ver_inicio: async function(){},
     ver_personas: async function(){ await toca('#empezar'); },
     ver_problemas: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); },
-    ver_cuarta: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); await elige('problemi', 'facturas'); await elige('problemi', 'gastos'); },
+    ver_seis: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await TODAS(); },
+    ver_nueve: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await TODAS(); await toca('#seguir'); await elige('gestione', 'excel_whatsapp'); await elige('ruolo', 'encargado'); },
     ver_gestion: async function(){ await toca('#empezar'); await elige('lavoratori', '10_100'); await elige('problemi', 'documentos'); await elige('problemi', 'presupuestos'); await toca('#seguir'); },
     ver_papel: async function(){ await hastaPapel(['documentos', 'presupuestos']); },
     ver_resultado: async function(){ await hastaResultado(['documentos', 'presupuestos']); },
@@ -153,6 +182,8 @@ GUIDA = """<script>(async function(){
     await espera(350);
   } catch (e) { r.errore = String(e && e.stack || e); }
   r.fin = foto(); r.chiamate = window.__chiamate;
+  /* le misure valgono solo con i caratteri del sito davvero caricati: se uno non è arrivato, la prova va ripetuta */
+  r.caratteri = !document.fonts || ['900 40px "Big Shoulders Display"', '500 16px Figtree', '600 16px Figtree', '700 16px Figtree'].every(function(c){ return document.fonts.check(c); });
   /* nelle schermate: come la vede chi tocca lo schermo, senza il contorno del fuoco su titoli e avvisi */
   if (en_foto && /^(t-|fallo$)/.test(r.fin.fuoco || '')) document.activeElement.blur();
   var p = document.createElement('pre'); p.id = '__esito'; p.hidden = true; p.textContent = JSON.stringify(r); document.body.appendChild(p);
@@ -229,7 +260,10 @@ def esito(browser, base, pagina, prova, modo='200', largo=TELEFONO[0], alto=TELE
         dom = chrome(browser, ['--dump-dom', '--window-size=1300,900'], cornice(base, pagina, prova, modo, largo, alto, extra))
         m = re.search(r'<pre id="__esito_cornice"[^>]*>(.*?)</pre>', dom, re.S)
         if m:
-            return json.loads(unescape(m.group(1)))
+            d = json.loads(unescape(m.group(1)))
+            if d.get('esito') and d['esito'].get('caratteri') is False and 'senzafont' not in extra and _ < 2:
+                continue  # un carattere del sito non è arrivato in tempo: le altezze non sarebbero quelle vere
+            return d
     return None
 
 
@@ -243,6 +277,10 @@ def prove(browser, base):
     MODI_FALLITI = ('rete', '400', '429', '500', '502')
     TEL, CASA = TELEFONO
     casi = {('camino', p): (p, 'camino') for p in PAGINE}  # tutto il percorso, su tutte e quattro le pagine
+    casi.update({('todas', p): (p, 'todas') for p in PAGINE})  # tutte e sei le voci segnate: tutti e nove i moduli
+    casi.update({('cinco', p): (p, 'cinco') for p in ('it_g1', 'es_g2')})  # cinque voci: l'assistente resta spento
+    # telefoni alti, niente vuoto in alto: le pagine italiane su tutte e due le misure, le spagnole sulla prima
+    casi.update({('alto', p, w, a): (p, 'camino', '200', w, a) for p in PAGINE for w, a in (ALTI if p.startswith('it') else ALTI[:1])})
     casi.update({
         'carica': ('it_g1', 'carica'), 'cambia': ('es_g2', 'cambia'), 'cambia_it': ('it_g2', 'cambia'), 'ninguna': ('it_g1', 'ninguna'), 'historial': ('it_g2', 'historial'),
         'vuoto': ('it_g1', 'vuoto'), 'campo': ('it_g1', 'campo'), 'campo_es': ('es_g1', 'campo'), 'attesa': ('it_g1', 'invia', 'attesa'), 'attesa_es': ('es_g1', 'invia', 'attesa'),
@@ -295,16 +333,18 @@ def prove(browser, base):
             check((s['paso'], s['pantallas'], s['fuoco'], s['progreso'], s['atras'], s['tramos']) == (paso, [schermata], titolo, progresso, True, tratti),
                   f'{pagina} «{nome}»: atteso passo {paso}, {schermata}, fuoco su {titolo}, «{progresso}», {tratti} tratti; trovato {s["paso"]}, {s["pantallas"]}, {s["fuoco"]}, «{s["progreso"]}», {s["tramos"]}')
         tre = ['lavoratori:10_100', 'problemi:documentos', 'problemi:presupuestos', 'problemi:planificacion']
+        quattro = ['lavoratori:10_100', 'problemi:documentos', 'problemi:presupuestos', 'problemi:facturas', 'problemi:planificacion']
         check(p['problemas0']['pulsados'] == ['lavoratori:10_100'] and not p['problemas0']['aviso'], f'{pagina}: passo 2 appena aperto: {p["problemas0"]["pulsados"]}')
+        check(p['problemas0']['pista'] == T['segna'], f'{pagina}: riga sotto la domanda: «{p["problemas0"]["pista"]}»')
         check(p['problemas3']['pulsados'] == tre and not p['problemas3']['aviso'], f'{pagina}: tre scelte: {p["problemas3"]["pulsados"]}, avviso «{p["problemas3"]["aviso"]}»')
-        check(p['problemas4']['pulsados'] == tre and p['problemas4']['aviso'].startswith(T['massimo']) and p['problemas4']['paso'] == '2',
-              f'{pagina}: la quarta scelta non si seleziona e compare «{T["massimo"]}»; trovato {p["problemas4"]["pulsados"]}, «{p["problemas4"]["aviso"]}»')
+        check(p['problemas4']['pulsados'] == quattro and not p['problemas4']['aviso'] and p['problemas4']['paso'] == '2',
+              f'{pagina}: nessun limite, la quarta scelta si seleziona senza avvisi; trovato {p["problemas4"]["pulsados"]}, «{p["problemas4"]["aviso"]}»')
         s = p['resultado']
-        check(s['resultado'] == T['frase'][5], f'{pagina}: frase del risultato: «{s["resultado"]}»')
-        check(s['modulos'] == ['A:si', 'B:si', 'H:si', 'C:no', 'D:si', 'E:si', 'G:no', 'F:no', 'X:luego'], f'{pagina}: moduli accesi: {s["modulos"]}')
-        check(s['textoModulos'].count(T['no']) == 3 and s['textoModulos'].count(T['dopo']) == 1, f'{pagina}: moduli spenti: «{s["textoModulos"]}»')
+        check(s['resultado'] == T['frase'][6], f'{pagina}: frase del risultato: «{s["resultado"]}»')
+        check(s['modulos'] == ['A:si', 'B:si', 'H:si', 'C:si', 'D:si', 'E:si', 'G:no', 'F:no', 'X:luego'], f'{pagina}: moduli accesi: {s["modulos"]}')
+        check(s['textoModulos'].count(T['no']) == 2 and s['textoModulos'].count(T['dopo']) == 1 and s['leyenda'] == 2, f'{pagina}: moduli spenti e legenda: «{s["textoModulos"]}», {s["leyenda"]} voci di legenda')
         check(not s['rotos'], f'{pagina}: il nome di un modulo esce dalla sua casella: {s["rotos"]}')
-        cinque = tre + ['gestione:excel_whatsapp', 'ruolo:encargado']
+        cinque = quattro + ['gestione:excel_whatsapp', 'ruolo:encargado']
         for nome, paso, titolo in (('vuelta_papel', '4', 't-papel'), ('vuelta_gestion', '3', 't-gestion'), ('vuelta_problemas', '2', 't-problemas'),
                                    ('vuelta_personas', '1', 't-personas'), ('vuelta_inicio', '0', 't-inicio')):
             s = p[nome]
@@ -313,7 +353,7 @@ def prove(browser, base):
         check(not p['vuelta_inicio']['atras'] and p['vuelta_inicio']['pantallas'] == ['s-inicio'], f'{pagina}: tornati all\'apertura, niente tasto indietro')
         check(p['resultado2']['paso'] == '5' and p['resultado2']['modulos'] == p['resultado']['modulos'], f'{pagina}: rifatto il percorso, stesso risultato')
         check(eventi(r) == ev(g, 'visita', 'test_iniciado', 'modulo_iniziato'), f'{pagina}: eventi (ognuno una volta sola): {eventi(r)}')
-        risposte = {'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos', 'presupuestos', 'planificacion'], 'gestione': 'excel_whatsapp'}
+        risposte = {'lavoratori': '10_100', 'ruolo': 'encargado', 'problemi': ['documentos', 'presupuestos', 'facturas', 'planificacion'], 'gestione': 'excel_whatsapp'}
         check(test(r) == [dict(risposte, gancio=g, lingua=lingua)], f'{pagina}: il test finito si manda una volta sola per visita, anche rifacendolo: {test(r)}')
         check(len(lead(r)) == 1, f'{pagina}: doppio tocco, deve partire un solo contatto, partiti {len(lead(r))}')
         if lead(r):
@@ -323,6 +363,42 @@ def prove(browser, base):
         f = r['fin']
         check((f['paso'], f['pantallas'], f['fuoco'], f['atras']) == ('6', ['s-gracias'], 't-gracias', False), f'{pagina}: dopo l\'invio riuscito si vede solo il ringraziamento ({f["pantallas"]}, fuoco {f["fuoco"]})')
         check(all(c['u'].startswith(MORTO + '/api/campagna') for c in r['chiamate']), f'{pagina}: chiamata a un indirizzo non previsto')
+
+    # --- tutte e sei le voci: si accendono tutti e nove i moduli (assistente compreso), tutto ancora dentro 375×667, sei valori nel test e nel contatto
+    for pagina in PAGINE:
+        lingua, g = pagina.split('_')
+        T, r, p = TXT[lingua], R[('todas', pagina)], R[('todas', pagina)]['pasos']
+        tutte = ['documentos', 'presupuestos', 'facturas', 'planificacion', 'subcontratas', 'gastos']
+        check(p['problemas6']['pulsados'] == ['lavoratori:10_100'] + ['problemi:' + v for v in tutte] and not p['problemas6']['aviso'], f'{pagina}: si devono poter segnare tutte e sei le voci: {p["problemas6"]["pulsados"]}')
+        s = p['resultado']
+        check(s['resultado'] == T['frase'][9] and s['giallo'] == T['giallo9'], f'{pagina}: frase del risultato con nove moduli: «{s["resultado"]}», in giallo «{s["giallo"]}»')
+        check(s['modulos'] == [m + ':si' for m in 'ABHCDEGFX'] and T['no'] not in s['textoModulos'] and T['dopo'] not in s['textoModulos'], f'{pagina}: con tutte e sei le voci si accendono tutti e nove i moduli: {s["modulos"]}')
+        check(s['leyenda'] == 0, f'{pagina}: con nove moduli accesi la legenda non serve, ne restano {s["leyenda"]} voci')
+        for nome in ('problemas6', 'resultado'):
+            check(p[nome]['alto'] <= p[nome]['ventana'] == CASA and not p[nome]['largo'], f'{pagina} «{nome}» con tutte le voci: su un telefono {TEL}×{CASA} la schermata è alta {p[nome]["alto"]} px')
+        check(not s['rotos'], f'{pagina}: il nome di un modulo esce dalla sua casella: {s["rotos"]}')
+        risposte = {'lavoratori': '10_100', 'ruolo': 'titular', 'problemi': tutte, 'gestione': 'varias'}
+        check(test(r) == [dict(risposte, gancio=g, lingua=lingua)], f'{pagina}: il test finito porta tutte e sei le voci: {test(r)}')
+        check(len(lead(r)) == 1 and lead(r)[0]['corpo'] == dict(risposte, nome='Marta Prueba', telefono='+34 600 00 00 00', gancio=g, origine='pagina', lingua=lingua, consenso=True),
+              f'{pagina}: il contatto porta tutte e sei le voci: {[c["corpo"] for c in lead(r)]}')
+
+    # --- cinque voci su sei: sette moduli, l'assistente resta «si aggiunge dopo»
+    for pagina in ('it_g1', 'es_g2'):
+        T, s = TXT[pagina.split('_')[0]], R[('cinco', pagina)]['pasos']['resultado']
+        check(s['resultado'] == T['frase'][7], f'{pagina}: frase con sette moduli: «{s["resultado"]}»')
+        check(s['modulos'] == ['A:no', 'B:si', 'H:si', 'C:si', 'D:si', 'E:si', 'G:si', 'F:si', 'X:luego'] and s['leyenda'] == 2, f'{pagina}: con cinque voci l\'assistente resta spento: {s["modulos"]}, legenda {s["leyenda"]}')
+        check(s['alto'] <= s['ventana'], f'{pagina}: il risultato con sette moduli non sta nel telefono ({s["alto"]} px)')
+
+    # --- telefoni alti: il contenuto parte dall'alto, sotto il marchio, e non restano vuoti in mezzo
+    for chiave in [c for c in R if isinstance(c, tuple) and c[0] == 'alto']:
+        _, pagina, w, a = chiave
+        if True:
+            r = R[chiave]
+            for nome, s in list(r['pasos'].items()) + [('fin', r['fin'])]:
+                v = s['vuoti']
+                check(s['ventana'] == a and s['alto'] <= a and not s['largo'], f'{pagina} «{nome}» a {w}×{a}: la schermata non sta nel telefono ({s["alto"]} px)')
+                check(0 <= v['alto'] <= VUOTO_IN_ALTO, f'{pagina} «{nome}» a {w}×{a}: sopra il primo blocco ci sono {v["alto"]} px vuoti')
+                check(v['blocchi'] >= 2 and v['mezzo'] <= VUOTO_IN_MEZZO, f'{pagina} «{nome}» a {w}×{a}: tra due blocchi ci sono {v["mezzo"]} px vuoti, il contenuto non parte dall\'alto')
 
     # --- rifare il test con altre risposte (pagine g2, contatto con l'email)
     for nome, lingua in (('cambia', 'es'), ('cambia_it', 'it')):
@@ -375,7 +451,7 @@ def prove(browser, base):
         check(f['fallito'] and f['paso'] == '5' and f['pantallas'] == ['s-resultado'], f'{modo}: deve comparire l\'avviso e restare il risultato')
         check(f['valori'] == {'nome': 'Marta Prueba', 'contacto': '+34 600 00 00 00', 'consenso': True}, f'{modo}: il modulo ha perso i dati: {f["valori"]}')
         check(f['tasto'] == {'spento': False, 'testo': TXT['it']['tasto']} and f['fuoco'] == 'fallo', f'{modo}: tasto {f["tasto"]}, fuoco {f["fuoco"]}')
-    check(R['fallito_400']['fin']['pista'] and R['fallito_429']['fin']['pista'] and not R['fallito_rete']['fin']['pista'] and not R['fallito_502']['fin']['pista'], 'la riga di aiuto compare solo per 400 e 429')
+    check(R['fallito_400']['fin']['aiuto'] and R['fallito_429']['fin']['aiuto'] and not R['fallito_rete']['fin']['aiuto'] and not R['fallito_502']['fin']['aiuto'], 'la riga di aiuto compare solo per 400 e 429')
 
     # --- eventi e test che falliscono: l'utente non vede nulla e arriva in fondo
     for nome in ('eventi_rotti', 'eventi_500'):
@@ -392,11 +468,14 @@ def prove(browser, base):
     return fail
 
 
-FOTO = [  # (nome file, pagina, prova, modo)
-    ('it_g1_1_apertura', 'it_g1', 'ver_inicio', '200'), ('it_g1_2_persone', 'it_g1', 'ver_personas', '200'), ('it_g1_3_problemi', 'it_g1', 'ver_problemas', '200'),
-    ('it_g1_3b_problemi_quarta', 'it_g1', 'ver_cuarta', '200'), ('it_g1_4_gestione', 'it_g1', 'ver_gestion', '200'), ('it_g1_5_ruolo', 'it_g1', 'ver_papel', '200'),
-    ('it_g1_6_risultato', 'it_g1', 'ver_resultado', '200'), ('it_g1_6b_risultato_errore', 'it_g1', 'ver_error', '200'),
-    ('it_g1_6c_risultato_non_inviato', 'it_g1', 'ver_no_enviado', 'rete'), ('it_g1_7_grazie', 'it_g1', 'ver_gracias', '200'),
+STRETTO_E_GRANDE = [TELEFONO, (1280, None)]
+ANCHE_ALTO = [TELEFONO, ALTI[0], (1280, None)]
+FOTO = [  # (nome file, pagina, prova, modo, misure)
+    ('it_g1_1_apertura', 'it_g1', 'ver_inicio', '200', ANCHE_ALTO), ('it_g1_2_persone', 'it_g1', 'ver_personas', '200', ANCHE_ALTO), ('it_g1_3_problemi', 'it_g1', 'ver_problemas', '200', ANCHE_ALTO),
+    ('it_g1_3b_problemi_tutte', 'it_g1', 'ver_seis', '200'), ('it_g1_4_gestione', 'it_g1', 'ver_gestion', '200', ANCHE_ALTO), ('it_g1_5_ruolo', 'it_g1', 'ver_papel', '200', ANCHE_ALTO),
+    ('it_g1_6_risultato', 'it_g1', 'ver_resultado', '200', ANCHE_ALTO), ('it_g1_6b_risultato_errore', 'it_g1', 'ver_error', '200'),
+    ('it_g1_6c_risultato_non_inviato', 'it_g1', 'ver_no_enviado', 'rete'), ('it_g1_6d_risultato_nove_moduli', 'it_g1', 'ver_nueve', '200'),
+    ('it_g1_7_grazie', 'it_g1', 'ver_gracias', '200', ANCHE_ALTO),
     ('it_g2_1_apertura', 'it_g2', 'ver_inicio', '200'), ('it_g2_6_risultato', 'it_g2', 'ver_resultado', '200'),
     ('es_g1_1_apertura', 'es_g1', 'ver_inicio', '200'), ('es_g1_4_gestione', 'es_g1', 'ver_gestion', '200'), ('es_g1_6_risultato', 'es_g1', 'ver_resultado', '200'),
 ]
@@ -406,10 +485,9 @@ def foto(browser, base, cartella):
     os.makedirs(cartella, exist_ok=True)
 
     def scatta(l):
-        n, g, p, m, w = l
+        n, g, p, m, w, alto = l
         png = os.path.join(cartella, f'{n}_{w}.png')
-        if w == TELEFONO[0]:
-            alto = TELEFONO[1]  # quello che si vede su un telefono stretto, senza scorrere
+        if alto:  # un telefono: quello che si vede senza scorrere
             if p in ('ver_error', 'ver_no_enviado'):  # con errori o avvisi la schermata si allunga: la si mostra intera
                 alto = max(alto, (((esito(browser, base, g, p, m, w, alto) or {}).get('esito') or {}).get('fin') or {}).get('alto') or alto)
         else:
@@ -417,7 +495,7 @@ def foto(browser, base, cartella):
         chrome(browser, [f'--screenshot={png}', f'--window-size={w},{alto}'], cornice(base, g, p, m, w, alto, '&foto=1'))
         return png
     with ThreadPoolExecutor(4) as ex:
-        for png in ex.map(scatta, [(n, g, p, m, w) for n, g, p, m in FOTO for w in (TELEFONO[0], 1280)]):
+        for png in ex.map(scatta, [(f[0], f[1], f[2], f[3], w, a) for f in FOTO for w, a in (f[4] if len(f) > 4 else STRETTO_E_GRANDE)]):
             print('fatto' if os.path.exists(png) else 'MANCA', os.path.basename(png))
 
 

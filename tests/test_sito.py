@@ -91,7 +91,7 @@ ATTESO = {
         'domande': ['¿Cuántas personas trabajan en tu empresa?', '¿Qué te hace perder más tiempo hoy?', '¿Cómo lo lleváis hoy?', '¿Cuál es tu papel?'],
         'gestione': ['Excel y WhatsApp', 'Un programa de gestión', 'Papel y carpetas', 'Varias herramientas sueltas'],
         'offerta': '¿Lo vemos juntos? Diagnóstico gratuito de 15 minutos', 'grazie': 'Gracias', 'no': 'por ahora no', 'dopo': 'se añade después',
-        'messaggi': ('Elige hasta tres', 'no los nueve', '{n} de 4'), 'cal': 'Elegir día y hora', 'fallito': 'No hemos podido enviarlo. Llámanos o escríbenos:',
+        'messaggi': ('no los nueve', '{n} de 4', 'siete módulos'), 'nove': ['Tu empresa necesita ', 'los nueve', ' módulos.'], 'segna': 'Marca todo lo que os hace perder tiempo.', 'cal': 'Elegir día y hora', 'fallito': 'No hemos podido enviarlo. Llámanos o escríbenos:',
         'unite': ('15\xa0minutos', '10\xa0a\xa0100'), 'vietate': ('RGPD', 'GDPR', 'gratis'),
     },
     'it': {
@@ -105,7 +105,7 @@ ATTESO = {
         'domande': ['Quante persone lavorano nella tua impresa?', 'Che cosa ti fa perdere più tempo oggi?', 'Come lo gestite oggi?', 'Qual è il tuo ruolo?'],
         'gestione': ['Excel e WhatsApp', 'Un gestionale', 'Carta e faldoni', 'Più strumenti scollegati'],
         'offerta': 'Lo vediamo insieme? Diagnosi gratuita di 15 minuti', 'grazie': 'Grazie', 'no': 'per ora no', 'dopo': 'si aggiunge dopo',
-        'messaggi': ('Scegline al massimo tre', 'non tutti e nove', '{n} di 4'), 'cal': 'Scegli giorno e ora', 'fallito': 'Non siamo riusciti a inviarlo. Chiamaci o scrivici:',
+        'messaggi': ('non tutti e nove', '{n} di 4', 'sette moduli'), 'nove': ['Alla tua impresa servono ', 'tutti e nove', ' i moduli.'], 'segna': 'Segna tutto quello che vi fa perdere tempo.', 'cal': 'Scegli giorno e ora', 'fallito': 'Non siamo riusciti a inviarlo. Chiamaci o scrivici:',
         'unite': ('15\xa0minuti', '10\xa0a\xa0100'), 'vietate': ('RGPD', 'GDPR', 'gratis', 'CAE', 'Obralia', 'Nalanda', 'D.Lgs', 'decreto', "'"),  # l'apostrofo è quello tipografico (’)
     },
 }
@@ -118,7 +118,21 @@ def attr(tag, nome):
     return m.group(1) if m else None
 
 check(campagna.REGOLE == REGOLE_PIANO and list(campagna.REGOLE) == list(REGOLE_PIANO), 'campagna.py: la tabella risposta → moduli non coincide con quella del piano')
-check(all('X' not in m for m in campagna.REGOLE.values()), 'campagna.py: il modulo X (assistente) non si accende mai')
+check(all('X' not in m for m in campagna.REGOLE.values()), 'campagna.py: nessuna singola risposta accende il modulo X (assistente)')
+# «c'è chi ha bisogno di tutto»: solo chi segna tutte e sei le voci accende anche l'assistente, quindi tutti e nove i moduli
+import itertools
+VOCI = list(REGOLE_PIANO)
+check(getattr(campagna, 'SE_TUTTE', None) == 'X', 'campagna.py: la regola «tutte le voci → assistente» deve stare accanto alla tabella')
+if hasattr(campagna, 'moduli_accesi'):
+    check(campagna.moduli_accesi(VOCI) == ['A', 'B', 'H', 'C', 'D', 'E', 'G', 'F', 'X'], f'campagna.py: sei voci → nove moduli, trovati {campagna.moduli_accesi(VOCI)}')
+    check(campagna.moduli_accesi(list(reversed(VOCI))) == campagna.moduli_accesi(VOCI), 'campagna.py: l\'ordine delle risposte non cambia il risultato')
+    for k in range(1, 6):
+        for scelte in itertools.combinations(VOCI, k):
+            accesi = campagna.moduli_accesi(list(scelte))
+            check('X' not in accesi and sorted(accesi) == sorted({m for v in scelte for m in REGOLE_PIANO[v]}), f'campagna.py: con {scelte} l\'assistente resta spento e si accendono solo i moduli della tabella: {accesi}')
+    check(campagna.moduli_accesi(VOCI[1:]) == ['B', 'H', 'C', 'D', 'E', 'G', 'F'], f'campagna.py: cinque voci → sette moduli: {campagna.moduli_accesi(VOCI[1:])}')
+else:
+    check(False, 'campagna.py: manca moduli_accesi(risposte), la regola scritta una volta sola')
 check(set(campagna.LINGUE) == set(ATTESO), f'campagna.py: le lingue delle pagine sono italiano e spagnolo, trovate {sorted(campagna.LINGUE)}')
 for l in ATTESO:
     check(l in campagna.LINGUE and list(campagna.LINGUE[l]['moduli']) == ATTESO[l]['moduli'], f'campagna.py ({l}): i nove moduli non sono quelli del Negozio OMO, nello stesso ordine')
@@ -188,6 +202,16 @@ for lingua, A in ATTESO.items():
     messaggi = unescape(attr(mtag, 'data-textos') or '')
     check(messaggi.startswith('{') and not any(bad in messaggi for bad in ('—', '!', '¡', '€', "'")), f'{n}: messaggi del test mancanti o con caratteri non ammessi')
     check(all(x in messaggi for x in A['messaggi']), f'{n}: nei messaggi mancano {[x for x in A["messaggi"] if x not in messaggi]}')
+    # nessun limite alle scelte della domanda a risposta multipla: da una a sei voci, quindi fino a otto moduli accesi
+    check(not re.search(r'hasta tres|massimo tre|una, dos o tres|una, due o tre', messaggi + t), f'{n}: resta un testo che parla del limite di tre scelte')
+    try:
+        frasi = json.loads(messaggi)['resultados']
+    except (ValueError, KeyError):
+        frasi = []
+    check(len(frasi) == 10 and all(len(x) == 3 and x[1] for x in frasi[1:]), f'{n}: serve una frase del risultato per ogni caso, da uno a nove moduli')
+    check(all(x[2].startswith(',') for x in frasi[1:5]) and all(x[2] == '.' for x in frasi[5:9]), f'{n}: «non tutti e nove» si dice solo fino a quattro moduli')
+    check(frasi[9:] == [A['nove']], f'{n}: frase con tutti e nove i moduli: {frasi[9:]}')
+    check(attr(mtag, 'data-todas') == 'X', f'{n}: alla pagina deve arrivare la regola «tutte e sei le voci accendono anche l\'assistente»')
     try:
         regole = json.loads(unescape(attr(mtag, 'data-reglas') or ''))
     except ValueError:
@@ -203,7 +227,7 @@ for lingua, A in ATTESO.items():
         check(tt and attr(tt.group(0), 'tabindex') == '-1', f'{n}: il titolo {tid} deve poter ricevere il fuoco')
     domande = [re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', '', x))).strip() for x in re.findall(r'<h2 class="pregunta"[^>]*>(.*?)</h2>', h, re.S)]
     check(domande == A['domande'], f'{n}: le quattro domande non sono quelle previste: {domande}')
-    for frase in (A['apri'], A['quattro'], A['offerta'], A['grazie'], A['no'], A['dopo']):
+    for frase in (A['apri'], A['quattro'], A['segna'], A['offerta'], A['grazie'], A['no'], A['dopo']):
         check(frase in t, f'{n}: manca «{frase}»')
     bottoni = re.findall(r'<button\b[^>]*>', h)
     check(bottoni and all(attr(b, 'type') in ('button', 'submit') for b in bottoni), f'{n}: ogni tasto dichiara il suo tipo')
@@ -217,7 +241,7 @@ for lingua, A in ATTESO.items():
     check(scelte == {'lavoratori': LAVORATORI, 'problemi': list(REGOLE_PIANO), 'gestione': GESTIONE, 'ruolo': RUOLI}, f'{n}: le scelte del test non sono quelle del piano: {scelte}')
     etichette = [re.sub(r'\s+', ' ', unescape(x)).strip() for x in re.findall(r'<button\b[^>]*data-grupo="gestione"[^>]*>(.*?)</button>', h, re.S)]
     check(etichette == A['gestione'], f'{n}: le risposte della quarta domanda non sono quelle previste: {etichette}')
-    check(re.search(r'<p\b[^>]*id="avisoProblemas"[^>]*role="status"', h), f'{n}: manca la riga che avvisa del massimo di tre scelte')
+    check(re.search(r'<p\b[^>]*id="avisoProblemas"[^>]*role="status"', h), f'{n}: manca la riga che avvisa se non si segna nulla')
     check(len(re.findall(r'<span></span>', re.search(r'id="tramos"[^>]*>(.*?)</div>', h, re.S).group(1))) == 4, f'{n}: l\'avanzamento ha quattro tratti, uno per domanda')
 
     # risultato: i nove moduli del Negozio OMO, l'assistente mai acceso
